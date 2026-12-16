@@ -2,7 +2,6 @@
 
 """
 AuthenticationResultDTO = auth_fb provider output
-TenantMembershipDTO = tenant membership projection
 LoginRequestDTO = client input
 LoginResultDTO = application output
 """
@@ -10,19 +9,10 @@ LoginResultDTO = application output
 from dataclasses import dataclass
 
 
-
 @dataclass(frozen=True)
 class AuthenticatedUserDTO:
     email: str
     uid: str
-
-
-"""
-@dataclass(frozen=True, slots=True)
-class TenantMembershipDTO:
-    tenant_id: str
-    role: UserRoleEnum
-"""
 
 
 @dataclass(frozen=True, slots=True)

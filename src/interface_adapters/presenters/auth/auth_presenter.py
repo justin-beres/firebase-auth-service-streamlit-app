@@ -1,20 +1,18 @@
 # src/interface_adapters/presenters/auth/auth_presenter.py
 
-from dataclasses import dataclass
-
-from src.application.app_auth_use_case.fb_auth_dtos import LoginResultDTO
-
-
-@dataclass(frozen=True)
-class AuthViewModel:
-    success: bool
-    message: str
-    user_id: str | None = None
-    email: str | None = None
+from src.application.app_auth_use_case.fb_auth_dtos import (
+    LoginResultDTO
+)
+from src.interface_adapters.view_models.auth.auth_view_models import (
+    AuthViewModel
+)
 
 
 class AuthPresenter:
-    def present_success(self, result: LoginResultDTO) -> AuthViewModel:
+    @staticmethod
+    def present_success(
+            result: LoginResultDTO
+    ) -> AuthViewModel:
         return AuthViewModel(
             success=True,
             message="Signed in successfully.",
@@ -22,7 +20,8 @@ class AuthPresenter:
             email=result.email,
         )
 
-    def present_authentication_error(self) -> AuthViewModel:
+    @staticmethod
+    def present_authentication_error() -> AuthViewModel:
         return AuthViewModel(
             success=False,
             message=(
@@ -30,7 +29,8 @@ class AuthPresenter:
             ),
         )
 
-    def present_unexpected_error(self) -> AuthViewModel:
+    @staticmethod
+    def present_unexpected_error() -> AuthViewModel:
         return AuthViewModel(
             success=False,
             message="Unable to complete sign-in right now. Please try again.",

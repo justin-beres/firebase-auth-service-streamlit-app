@@ -5,7 +5,9 @@ from src.application.app_auth_use_case.fb_auth_dtos import (
     LoginRequestDTO,
     LoginResultDTO,
 )
-from src.application.app_auth_use_case.ports import AuthenticationPort
+from src.application.app_auth_use_case.ports import (
+    AuthenticationPort
+)
 
 
 class LoginUser:
