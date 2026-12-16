@@ -4,7 +4,25 @@
 
 📅 Created: **December 16, 2026**
 📅 Revised: **December 16, 2026**
-🆔 Verion: **1.0**
+🆔 Version: **1.0**
+
+
+
+### Application Execution Summary
+
+The application is initiated through `src/main/main.py`, which invokes the Streamlit presentation layer and the application composition root.
+
+The composition root loads the Firebase API key and assembles the authentication controller, login use case, and Firebase Authentication infrastructure adapter.
+
+When a user submits an email address and password through the Streamlit login form, the authentication controller invokes the login use case. The use case delegates authentication to the infrastructure adapter through the application-defined `AuthenticationPort`.
+
+The infrastructure adapter communicates directly with the Firebase Authentication REST API using an HTTPS request with a configured timeout. Upon successful authentication, the adapter maps the Firebase response into an `AuthenticatedUserDTO` containing the authenticated user's Firebase UID and email address.
+
+Authentication rejection and infrastructure failures are translated into application-level exceptions, allowing the presentation layer to render controlled error messages without exposing sensitive provider information.
+
+The implementation follows Clean Architecture principles by isolating external authentication infrastructure from application logic and presentation components.
+
+The current version demonstrates standalone user authentication. Persistent session management, authorization, user profile retrieval, and cross-application integration are outside its current scope.
 
 
 
@@ -189,4 +207,7 @@ The following capabilities are outside the scope of the current development vers
 - Cross-application authentication.
 - Public authentication API endpoints.
 
+
+
 The application is not currently an independently consumable authentication microservice. Future development will establish the appropriate interface and identity-validation contract for reuse by other applications.
+
