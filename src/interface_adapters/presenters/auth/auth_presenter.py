@@ -25,7 +25,7 @@ class AuthPresenter:
         return AuthViewModel(
             success=False,
             message=(
-                "Sign-in failed. Check your email and password, then try again."
+                ":material/lock: Sign-in failed. Check your email and password, then try again."
             ),
         )
 
@@ -33,5 +33,5 @@ class AuthPresenter:
     def present_unexpected_error() -> AuthViewModel:
         return AuthViewModel(
             success=False,
-            message="Unable to complete sign-in right now. Please try again.",
+            message=":material/error: Unable to complete sign-in right now. Please try again.",
         )

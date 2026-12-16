@@ -5,6 +5,10 @@ import streamlit as st
 from src.application.app_auth_use_case.ports import (
     AuthenticationError
 )
+from src.gui.streamlit.shared_streamlit_utils import (
+    SIGN_IN_BUTTON_KEY,
+    format_button_auth_sign_in,
+)
 from src.interface_adapters.auth.auth_controller import (
     AuthController
 )
@@ -30,8 +34,8 @@ class LoginForm:
                 clear_on_submit=True,
                 border=False,
         ):
-            col1, _ = st.columns[2]
-            col2, _ = st.columns[2]
+            col1, _ = st.columns(2)
+            col2, _ = st.columns(2)
             with col1:
                 email = st.text_input(
                     ":material/alternate_email: Email Address",
@@ -46,10 +50,14 @@ class LoginForm:
                     key="auth_pwd",
                 )
 
-            submitted = st.form_submit_button("Sign-in")
+            format_button_auth_sign_in()
+            submitted = st.form_submit_button(
+                "Sign-in",
+                key=SIGN_IN_BUTTON_KEY,
+            )
 
-        if not submitted:
-            return
+            if not submitted:
+                return
 
         try:
             login_result = self.auth_controller.login(
@@ -67,9 +75,11 @@ class LoginForm:
             st.error(view_model.message)
             return
 
-        st.success(f":material/lock_open: {view_model.message}")
+        st.success(f":material/lock_open_right: {view_model.message}")
         st.write(
             f":material/id_card: Firebase UID: `{view_model.user_id}`")
+        st.write(
+            f":material/cloud_done: Instance: `Alerta Alpha`")
 
         if view_model.email:
             st.caption(
