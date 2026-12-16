@@ -1,4 +1,4 @@
-# /src/application/auth_fb/fb_auth_dtos.py
+# src/application/app_auth_use_case/fb_auth_dtos.py
 
 """
 AuthenticationResultDTO = auth_fb provider output
@@ -15,9 +15,6 @@ from dataclasses import dataclass
 class AuthenticatedUserDTO:
     email: str
     uid: str
-    id_token: str = ""
-    refresh_token: str = ""
-    display_name: str = ""
 
 
 """

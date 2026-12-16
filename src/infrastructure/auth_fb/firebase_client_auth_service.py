@@ -1,4 +1,4 @@
-# src/infrastructure/firebase_auth/firebase_client_auth_service.py
+# src/infrastructure/auth_fb/firebase_client_auth_service.py
 
 from typing import Any
 
@@ -6,7 +6,10 @@ import pyrebase
 from requests.exceptions import HTTPError
 
 from src.application.app_auth_use_case.fb_auth_dtos import AuthenticatedUserDTO
-from src.application.app_auth_use_case.ports import AuthenticationPort
+from src.application.app_auth_use_case.ports import (
+    AuthenticationError,
+    AuthenticationPort,
+)
 
 
 class FirebaseAuthenticationAdapter(AuthenticationPort):
@@ -25,13 +28,12 @@ class FirebaseAuthenticationAdapter(AuthenticationPort):
                 email,
                 password,
             )
-        except HTTPError as exc:
-            raise ValueError("Invalid email or password.") from exc
+        except HTTPError:
+            raise AuthenticationError(
+                "Firebase Authentication rejected the sign-in request."
+            ) from None
 
         return AuthenticatedUserDTO(
             email=user["email"],
             uid=user["localId"],
-            id_token=user["idToken"],
-            refresh_token=user["refreshToken"],
-            display_name=user.get("displayName", ""),
         )

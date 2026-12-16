@@ -1,4 +1,4 @@
-# /src/main/compose_app_authentication.py
+# src/main/compose_app_authentication.py
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -32,23 +32,15 @@ class AuthenticationContainer:
     auth_presenter: AuthPresenter
 
 
-def build_authentication_service_app(
+def build_authentication_container(
         project_root: Path,
-        app_name: str,
-        favicon_file: Path,
-        include_login_log: bool,
-        include_user_role: bool,
-        include_user_profile: bool,
 ) -> AuthenticationContainer:
-    # --- RUNTIME SETTINGS
-
     runtime: RuntimeConfiguration = (
         load_runtime_config(
             project_root=project_root,
         )
     )
 
-    # --- INFRASTRUCTURE ADAPTER
     pyrebase_config = PyrebaseConfigMapper.from_settings(
         runtime.authentication_settings,
     )
@@ -57,12 +49,9 @@ def build_authentication_service_app(
         web_config=pyrebase_config,
     )
 
-    # --- APPLICATION USE CASE
     login_user = LoginUser(
         authentication=auth_service,
     )
-
-    # --- INTERFACE ADAPTERS
 
     auth_controller = AuthController(
         login_user=login_user,
