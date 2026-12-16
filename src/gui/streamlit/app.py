@@ -10,7 +10,6 @@ from src.main.compose_app_authentication import (
     build_authentication_container,
 )
 
-# PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 # this is default icon
 _FAVICON_FILE_NAME: str = "favicon.ico"
