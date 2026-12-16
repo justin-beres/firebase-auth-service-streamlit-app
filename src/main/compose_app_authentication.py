@@ -10,9 +10,6 @@ from src.application.app_auth_use_case.login_user_use_case import LoginUser
 from src.infrastructure.auth_fb.firebase_client_auth_service import (
     FirebaseAuthenticationAdapter,
 )
-from src.infrastructure.auth_fb.pyrebase_config_mapper import (
-    PyrebaseConfigMapper,
-)
 from src.interface_adapters.auth.auth_controller import (
     AuthController,
 )
@@ -41,12 +38,8 @@ def build_authentication_container(
         )
     )
 
-    pyrebase_config = PyrebaseConfigMapper.from_settings(
-        runtime.authentication_settings,
-    )
-
     auth_service: AuthenticationPort = FirebaseAuthenticationAdapter(
-        web_config=pyrebase_config,
+        api_key=runtime.authentication_settings.api_key,
     )
 
     login_user = LoginUser(

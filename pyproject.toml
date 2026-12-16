@@ -10,7 +10,6 @@ requires-python = ">=3.12"
 dependencies = [
     "streamlit>=1.56,<2.0",
     "tzdata>=2024.1",
-    "Pyrebase4>=4.9,<5",
     "requests>=2.31,<3",
     "python-dotenv>=1.0,<2",
 ]

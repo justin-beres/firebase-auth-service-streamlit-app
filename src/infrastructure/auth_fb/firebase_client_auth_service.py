@@ -2,21 +2,34 @@
 
 from typing import Any
 
-import pyrebase
-from requests.exceptions import HTTPError
+import requests
+from requests.exceptions import ConnectionError, HTTPError, RequestException, Timeout
 
 from src.application.app_auth_use_case.fb_auth_dtos import AuthenticatedUserDTO
 from src.application.app_auth_use_case.ports import (
     AuthenticationError,
+    AuthenticationServiceError,
     AuthenticationPort,
 )
 
 
 class FirebaseAuthenticationAdapter(AuthenticationPort):
-    def __init__(self,
-                 web_config: dict[str, Any]) -> None:
-        firebase = pyrebase.initialize_app(web_config)
-        self._auth = firebase.auth()
+    SIGN_IN_ENDPOINT = (
+        "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword"
+    )
+    REQUEST_TIMEOUT_SECONDS = 10
+    AUTH_REJECTION_CODES = {
+        "EMAIL_NOT_FOUND",
+        "INVALID_EMAIL",
+        "INVALID_LOGIN_CREDENTIALS",
+        "INVALID_PASSWORD",
+        "USER_DISABLED",
+    }
+
+    def __init__(self, *, api_key: str) -> None:
+        if not api_key or not api_key.strip():
+            raise ValueError("Firebase API key is required.")
+        self._api_key = api_key.strip()
 
     def authenticate(
             self,
@@ -24,16 +37,82 @@ class FirebaseAuthenticationAdapter(AuthenticationPort):
             password: str,
     ) -> AuthenticatedUserDTO:
         try:
-            user: dict[str, Any] = self._auth.sign_in_with_email_and_password(
-                email,
-                password,
+            response = requests.post(
+                self.SIGN_IN_ENDPOINT,
+                params={"key": self._api_key},
+                json={
+                    "email": email,
+                    "password": password,
+                    "returnSecureToken": True,
+                },
+                timeout=self.REQUEST_TIMEOUT_SECONDS,
             )
-        except HTTPError:
-            raise AuthenticationError(
-                "Firebase Authentication rejected the sign-in request."
+        except Timeout:
+            raise AuthenticationServiceError(
+                "Firebase Authentication request timed out."
+            ) from None
+        except ConnectionError:
+            raise AuthenticationServiceError(
+                "Could not connect to Firebase Authentication."
+            ) from None
+        except RequestException:
+            raise AuthenticationServiceError(
+                "Firebase Authentication request could not be completed."
             ) from None
 
+        try:
+            response.raise_for_status()
+        except HTTPError:
+            if self._is_authentication_rejection(response):
+                raise AuthenticationError(
+                    "The email or password was not accepted."
+                ) from None
+            raise AuthenticationServiceError(
+                "Firebase Authentication returned an error."
+            ) from None
+
+        try:
+            user: Any = response.json()
+        except (ValueError, requests.exceptions.JSONDecodeError):
+            raise AuthenticationServiceError(
+                "Firebase Authentication returned an invalid response."
+            ) from None
+
+        if not isinstance(user, dict):
+            raise AuthenticationServiceError(
+                "Firebase Authentication returned an invalid response."
+            )
+
+        user_email = user.get("email")
+        user_id = user.get("localId")
+        if (
+                not isinstance(user_email, str)
+                or not user_email
+                or not isinstance(user_id, str)
+                or not user_id
+        ):
+            raise AuthenticationServiceError(
+                "Firebase Authentication returned an invalid response."
+            )
+
         return AuthenticatedUserDTO(
-            email=user["email"],
-            uid=user["localId"],
+            email=user_email,
+            uid=user_id,
         )
+
+    def _is_authentication_rejection(self, response: Any) -> bool:
+        if response.status_code != 400:
+            return False
+
+        try:
+            payload = response.json()
+        except (ValueError, requests.exceptions.JSONDecodeError):
+            return False
+
+        if not isinstance(payload, dict):
+            return False
+        error = payload.get("error")
+        if not isinstance(error, dict):
+            return False
+        code = error.get("message")
+        return isinstance(code, str) and code in self.AUTH_REJECTION_CODES
