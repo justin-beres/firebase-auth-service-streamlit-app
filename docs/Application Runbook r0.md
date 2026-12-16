@@ -20,8 +20,6 @@ The infrastructure adapter communicates directly with the Firebase Authenticatio
 
 Authentication rejection and infrastructure failures are translated into application-level exceptions, allowing the presentation layer to render controlled error messages without exposing sensitive provider information.
 
-The implementation follows Clean Architecture principles by isolating external authentication infrastructure from application logic and presentation components.
-
 The current version demonstrates standalone user authentication. Persistent session management, authorization, user profile retrieval, and cross-application integration are outside its current scope.
 
 
@@ -206,8 +204,4 @@ The following capabilities are outside the scope of the current development vers
 - User permissions and authorization.
 - Cross-application authentication.
 - Public authentication API endpoints.
-
-
-
-The application is not currently an independently consumable authentication microservice. Future development will establish the appropriate interface and identity-validation contract for reuse by other applications.
 

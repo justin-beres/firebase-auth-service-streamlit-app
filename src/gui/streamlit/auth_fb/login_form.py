@@ -2,9 +2,15 @@
 
 import streamlit as st
 
-from src.application.app_auth_use_case.ports import AuthenticationError
-from src.interface_adapters.auth.auth_controller import AuthController
-from src.interface_adapters.presenters.auth.auth_presenter import AuthPresenter
+from src.application.app_auth_use_case.ports import (
+    AuthenticationError
+)
+from src.interface_adapters.auth.auth_controller import (
+    AuthController
+)
+from src.interface_adapters.presenters.auth.auth_presenter import (
+    AuthPresenter
+)
 
 
 class LoginForm:
@@ -17,19 +23,30 @@ class LoginForm:
         self.auth_presenter = auth_presenter
 
     def render(self) -> None:
-        st.title("Sign in")
-        with st.form("firebase_login", clear_on_submit=True):
-            email = st.text_input(
-                "Email address",
-                placeholder="you@example.com",
-                key="auth_user_name",
-            )
-            password = st.text_input(
-                "Password",
-                type="password",
-                key="auth_pwd",
-            )
-            submitted = st.form_submit_button("Sign in")
+        st.title(":material/login: Sign-in")
+
+        with st.form(
+                "firebase_login",
+                clear_on_submit=True,
+                border=False,
+        ):
+            col1, _ = st.columns[2]
+            col2, _ = st.columns[2]
+            with col1:
+                email = st.text_input(
+                    ":material/alternate_email: Email Address",
+                    placeholder="you@example.com",
+                    key="auth_user_name",
+                )
+
+            with col2:
+                password = st.text_input(
+                    ":material/key: Password",
+                    type="password",
+                    key="auth_pwd",
+                )
+
+            submitted = st.form_submit_button("Sign-in")
 
         if not submitted:
             return
@@ -50,7 +67,10 @@ class LoginForm:
             st.error(view_model.message)
             return
 
-        st.success(view_model.message)
-        st.write(f"Firebase UID: `{view_model.user_id}`")
+        st.success(f":material/lock_open: {view_model.message}")
+        st.write(
+            f":material/id_card: Firebase UID: `{view_model.user_id}`")
+
         if view_model.email:
-            st.caption(f"Email: {view_model.email}")
+            st.caption(
+                f":material/alternate_email: Email: {view_model.email}")

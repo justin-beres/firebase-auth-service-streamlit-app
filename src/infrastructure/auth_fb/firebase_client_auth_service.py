@@ -3,9 +3,17 @@
 from typing import Any
 
 import requests
-from requests.exceptions import ConnectionError, HTTPError, RequestException, Timeout
 
-from src.application.app_auth_use_case.fb_auth_dtos import AuthenticatedUserDTO
+from requests.exceptions import (
+    ConnectionError,
+    HTTPError,
+    RequestException,
+    Timeout
+)
+
+from src.application.app_auth_use_case.fb_auth_dtos import (
+    AuthenticatedUserDTO
+)
 from src.application.app_auth_use_case.ports import (
     AuthenticationError,
     AuthenticationServiceError,
