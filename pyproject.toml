@@ -1,31 +1,20 @@
-[build-system]
-requires = ["setuptools>=61", "wheel"]
-build-backend = "setuptools.build_meta"
-
 [project]
-name = "firebase-streamlit-authentication-service"
+name = "auth-firebase"
 version = "0.1.0"
-description = "Web app authentication service, Streamlit UI, Firebase Auth API."
+description = "Reusable Firebase authentication package with Streamlit UI."
 requires-python = ">=3.12"
+
 dependencies = [
     "streamlit>=1.56,<2.0",
-    "tzdata>=2024.1",
     "requests>=2.31,<3",
     "python-dotenv>=1.0,<2",
 ]
 
-[project.optional-dependencies]
-dev = ["pytest>=8.0,<10.0"]
-
 [tool.setuptools.packages.find]
-where = ["."]
-include = ["src", "src.*"]
+where = ["src"]
+include = ["auth_firebase*"]
 
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "-ra"
-
-[tool.yapf]
-based_on_style = "pep8"
-column_limit = 75
-split_arguments_when_comma_terminated = true
+[tool.setuptools.package-data]
+auth_firebase = [
+    "gui/streamlit/static/favicon/*",
+]

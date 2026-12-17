@@ -5,18 +5,18 @@ from unittest.mock import Mock
 import pytest
 import requests
 
-from src.application.app_auth_use_case.fb_auth_dtos import AuthenticatedUserDTO
-from src.application.app_auth_use_case.ports import (
+from src.auth_firebase.application.app_auth_use_case import AuthenticatedUserDTO
+from src.auth_firebase.application.app_auth_use_case.ports import (
     AuthenticationError,
     AuthenticationServiceError,
 )
-from src.infrastructure.auth_fb.firebase_auth_settings import (
+from src.auth_firebase.infrastructure.auth_fb.firebase_auth_settings import (
     load_firebase_client_settings,
 )
-from src.infrastructure.auth_fb.firebase_client_auth_service import (
+from src.auth_firebase.infrastructure.auth_fb.firebase_client_auth_service import (
     FirebaseAuthenticationAdapter,
 )
-from src.infrastructure.secret_provider import SecretProvider
+from src.auth_firebase.infrastructure import SecretProvider
 
 
 API_KEY = "test-api-key"

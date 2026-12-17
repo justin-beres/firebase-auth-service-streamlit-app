@@ -7,20 +7,14 @@
 🆔 Version: **1.0**
 
 
+### Application Summary
 
-### Application Execution Summary
+A reusable Python authentication package providing Firebase email/password authentication and Streamlit presentation components, implemented using Clean Architecture principles.
 
-The application is initiated through `src/main/main.py`, which invokes the Streamlit presentation layer and the application composition root.
+The package supports standalone execution for development, testing, and demonstration and is designed for integration into other Python applications.
 
-The composition root loads the Firebase API key and assembles the authentication controller, login use case, and Firebase Authentication infrastructure adapter.
+The current implementation authenticates users through the Firebase Authentication REST API and returns the authenticated user's Firebase UID and email address.
 
-When a user submits an email address and password through the Streamlit login form, the authentication controller invokes the login use case. The use case delegates authentication to the infrastructure adapter through the application-defined `AuthenticationPort`.
-
-The infrastructure adapter communicates directly with the Firebase Authentication REST API using an HTTPS request with a configured timeout. Upon successful authentication, the adapter maps the Firebase response into an `AuthenticatedUserDTO` containing the authenticated user's Firebase UID and email address.
-
-Authentication rejection and infrastructure failures are translated into application-level exceptions, allowing the presentation layer to render controlled error messages without exposing sensitive provider information.
-
-The current version demonstrates standalone user authentication. Persistent session management, authorization, user profile retrieval, and cross-application integration are outside its current scope.
 
 
 
@@ -109,13 +103,13 @@ Firebase Realtime Database, Firebase Storage, Firebase Admin SDK, and Google She
 The application entry point is:
 
 ```powershell
-src/main/main.py
+src/auth_firebase/main.py
 ```
 
 Launch the application from the repository root:
 
 ```powershell
-python -m streamlit run src/main/main.py
+python -m streamlit run src/auth_firebase/main.py
 ```
 
 Streamlit starts a local web server and renders the login page in the user's browser.
@@ -176,7 +170,15 @@ The following conditions should be verified before establishing a stable applica
 - Correct mapping of Firebase UID and email.
 - No exposure of passwords or authentication tokens.
 
-Execute the automated test suite, when available:
+Execute the automated test suite from the repository root:
+
+```powershell
+python -m pytest -v
+```
+
+The automated tests validate Firebase REST request construction, authentication response mapping, rejected credentials, network failures, request timeouts, malformed responses, and safe exception handling.
+
+HTTP requests are mocked during automated testing. Live Firebase authentication must be verified separately through manual acceptance testing.
 
 ```
 python -m pytest
@@ -187,6 +189,7 @@ python -m pytest
 ### 9. Application Shutdown
 
 To terminate the local Streamlit server, press `Ctrl+C` in the terminal.
+
 
 
 
@@ -205,3 +208,25 @@ The following capabilities are outside the scope of the current development vers
 - Cross-application authentication.
 - Public authentication API endpoints.
 
+
+
+
+### 11. Python Package Verification
+
+The application uses the standard Python `src` package layout, with `auth_firebase` as its importable package namespace.
+
+Following installation, verify that the package is available in the active Python environment:
+
+```powershell
+python -c "import auth_firebase; print(auth_firebase.__file__)"
+```
+
+Verify the public package interface:
+
+```powershell
+python -c "from auth_firebase import AuthenticationContainer, build_authentication_container; print('Import successful')"
+```
+
+The authentication package is intended to be installed as a dependency of consuming applications rather than copied into their source-code directories.
+
+The standalone entry point is intended for development, testing, and demonstration. Consuming applications should use the public package interface instead of invoking the standalone entry point.
