@@ -23,8 +23,10 @@ from src.auth_firebase.composition_root.compose_app_authentication import (
 
 
 def main():
-    authentication: AuthenticationContainer = build_authentication_container(
-        project_root=PROJECT_ROOT,
+    authentication: AuthenticationContainer = (
+        build_authentication_container(
+            project_root=PROJECT_ROOT,
+        )
     )
 
     run_app(
