@@ -32,13 +32,9 @@ The current implementation is limited to email and password authentication and t
 ### 2. Prerequisites
 
 - Python 3.12 or later.
-
 - A configured Firebase project.
-
 - Firebase Authentication with the email/password sign-in provider enabled.
-
 - A registered Firebase user account for manual testing.
-
 - A valid Firebase Web API key.
 
   
@@ -220,6 +216,7 @@ Following installation, verify that the package is available in the active Pytho
 ```powershell
 python -c "import auth_firebase; print(auth_firebase.__file__)"
 ```
+
 
 Verify the public package interface:
 
