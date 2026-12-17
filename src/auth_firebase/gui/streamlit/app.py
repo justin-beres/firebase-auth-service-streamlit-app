@@ -9,11 +9,9 @@ from src.auth_firebase.gui.streamlit.auth_fb.login_form import (
 )
 from src.auth_firebase.composition_root.compose_app_authentication import (
     AuthenticationContainer,
-    build_authentication_container,
 )
 
-# this is default icon
-_FAVICON_FILE_NAME: str = "favicon.ico"
+_FAVICON_FILE_NAME: str = "favicon.ico"  # default icon
 
 _FAVICON_DIRECTORY: Path = Path(
     "src/gui/streamlit/static/favicon"
@@ -49,6 +47,7 @@ def _validate_favicon(
 
 def run_app(
         project_root: Path,
+        authentication: AuthenticationContainer,
         favicon_path_file: Path | str | None = None,
 ) -> None:
     favicon: Path = _validate_favicon(
@@ -60,10 +59,6 @@ def run_app(
         page_title="App Authentication",
         page_icon=favicon,
         layout="centered",
-    )
-
-    authentication: AuthenticationContainer = build_authentication_container(
-        project_root=project_root,
     )
 
     LoginForm(
