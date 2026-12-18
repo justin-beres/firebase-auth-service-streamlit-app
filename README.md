@@ -149,7 +149,7 @@ Version policy:
 
 Breaking changes during 0.x remain deliberate and documented. Released artifacts must not be silently replaced with different contents under the same version.
 
-See [CHANGELOG.md](CHANGELOG.md) for release history. Version 0.1.0 is pending release; no final release artifacts are claimed here.
+See [CHANGELOG.md](CHANGELOG.md) for release history. The version recorded in package metadata does not by itself establish that release artifacts have been verified or distributed.
 
 ## Development and verification
 

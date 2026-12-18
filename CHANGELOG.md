@@ -2,7 +2,7 @@
 
 All notable changes to this package will be documented in this file.
 
-## [0.1.0] - Pending release
+## [0.1.0]
 
 ### Added
 
@@ -27,4 +27,4 @@ All notable changes to this package will be documented in this file.
 - Firebase ID and refresh tokens are not retained or returned.
 - Ongoing token-revocation and account-disablement checks are not implemented.
 - The reference consumer evaluates session expiration during Streamlit execution.
-- This entry is pending release; final release artifacts have not been built or published.
+- Artifact verification and authorized private distribution are tracked separately from this source changelog.
