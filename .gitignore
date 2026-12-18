@@ -1,21 +1,34 @@
 # Python virtual environments
-/.venv/
-/.venv-package/
-/venv/
+.venv/
+.venv-package/
+venv/
 
 # Python generated files
 __pycache__/
 *.py[cod]
 *.egg-info/
 
+# IDE configuration
+.idea/
+.vscode/
+
 # Testing artifacts
 .pytest_cache/
+.coverage
+htmlcov/
 
-# Build artifacts
-/build/
-/dist/
+# Build and distribution artifacts
+build/
+dist/
 
-# Private configuration
+# Private configuration and credentials
 .env
 .env.*
 .streamlit/secrets.toml
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
