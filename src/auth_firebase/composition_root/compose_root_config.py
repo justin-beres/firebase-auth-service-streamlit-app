@@ -14,13 +14,13 @@ from auth_firebase.infrastructure.secret_provider import (
 )
 
 from auth_firebase.infrastructure.auth_fb.firebase_auth_settings import (
-    FirebaseAuthApiSettings,
+    AuthenticationSettings,
     load_firebase_client_settings,
 )
 
 @dataclass(frozen=True, slots=True)
 class RuntimeConfiguration:
-    authentication_settings: FirebaseAuthApiSettings
+    authentication_settings: AuthenticationSettings
 
 
 def _build_secret_provider(
@@ -44,7 +44,7 @@ def load_runtime_config(
         project_root=project_root,
     )
 
-    firebase_auth_settings: FirebaseAuthApiSettings = (
+    firebase_auth_settings: AuthenticationSettings = (
         load_firebase_client_settings(
             secret_provider=secret_provider,
         )

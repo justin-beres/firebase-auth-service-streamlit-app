@@ -12,12 +12,15 @@ from requests.exceptions import (
 import requests
 
 from auth_firebase.application.app_auth_use_case.fb_auth_dtos import (
-    AuthenticatedUserDTO
+    AuthenticatedIdentity,
 )
 from auth_firebase.application.app_auth_use_case.ports import (
     AuthenticationError,
     AuthenticationServiceError,
     AuthenticationPort,
+)
+from auth_firebase.configuration_errors import (
+    AuthenticationConfigurationError,
 )
 
 
@@ -35,15 +38,17 @@ class FirebaseAuthenticationAdapter(AuthenticationPort):
     }
 
     def __init__(self, *, api_key: str) -> None:
-        if not api_key or not api_key.strip():
-            raise ValueError("Firebase API key is required.")
+        if not isinstance(api_key, str) or not api_key.strip():
+            raise AuthenticationConfigurationError(
+                "Firebase API key must be a non-empty string."
+            )
         self._api_key = api_key.strip()
 
     def authenticate(
             self,
             email: str,
             password: str,
-    ) -> AuthenticatedUserDTO:
+    ) -> AuthenticatedIdentity:
         try:
             response = requests.post(
                 self.SIGN_IN_ENDPOINT,
@@ -104,9 +109,9 @@ class FirebaseAuthenticationAdapter(AuthenticationPort):
             )
 
         try:
-            return AuthenticatedUserDTO(
-                email=user_email,
+            return AuthenticatedIdentity(
                 uid=user_id,
+                email=user_email,
             )
         except ValueError:
             raise AuthenticationServiceError(

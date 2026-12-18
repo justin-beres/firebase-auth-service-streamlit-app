@@ -2,7 +2,13 @@
 name = "auth-firebase"
 version = "0.1.0"
 description = "Reusable Firebase authentication package with Streamlit UI."
+readme = "README.md"
 requires-python = ">=3.12"
+authors = [
+    { name = "Justin Beres" },
+]
+license = "LicenseRef-Proprietary"
+license-files = ["LICENSE"]
 
 dependencies = [
     "streamlit>=1.56,<2.0",
@@ -15,8 +21,11 @@ dev = [
     "pytest>=8.0,<10.0",
 ]
 
+[project.urls]
+Repository = "https://github.com/justin-beres/firebase-auth-service-streamlit-app"
+
 [build-system]
-requires = ["setuptools>=61", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]

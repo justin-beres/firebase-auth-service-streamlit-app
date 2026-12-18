@@ -1,0 +1,8 @@
+include README.md
+include CHANGELOG.md
+include LICENSE
+recursive-include src/auth_firebase *.py *.png *.ico *.webmanifest
+global-exclude .env .env.* secrets.toml *.py[cod]
+prune tests
+prune examples
+prune docs

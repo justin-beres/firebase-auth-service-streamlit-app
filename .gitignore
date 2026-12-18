@@ -25,6 +25,7 @@ dist/
 .env
 .env.*
 .streamlit/secrets.toml
+**/.streamlit/secrets.toml
 
 # Operating system files
 .DS_Store

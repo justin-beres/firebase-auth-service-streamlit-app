@@ -18,6 +18,9 @@ from auth_firebase.interface_adapters.auth_controllers.auth_controller import (
 from auth_firebase.interface_adapters.presenters.auth.auth_presenter import (
     AuthPresenter
 )
+from auth_firebase.configuration_errors import (
+    AuthenticationConfigurationError,
+)
 
 
 class LoginForm:
@@ -36,7 +39,7 @@ class LoginForm:
                     for character in widget_key_prefix
                 )
         ):
-            raise ValueError(
+            raise AuthenticationConfigurationError(
                 "widget_key_prefix must contain only letters, numbers, '_' or '-'."
             )
         self.auth_controller = auth_controller

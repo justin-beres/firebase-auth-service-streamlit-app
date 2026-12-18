@@ -173,5 +173,7 @@ def test_unexpected_exception_becomes_safe_service_result(monkeypatch):
 
 
 def test_form_rejects_invalid_widget_namespace():
-    with pytest.raises(ValueError, match="widget_key_prefix"):
+    from auth_firebase import AuthenticationConfigurationError
+
+    with pytest.raises(AuthenticationConfigurationError, match="widget_key_prefix"):
         make_form(Mock(spec=AuthController), widget_key_prefix="bad key")

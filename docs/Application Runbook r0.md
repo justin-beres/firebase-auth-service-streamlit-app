@@ -71,7 +71,7 @@ Verify dependency integrity:
 python -m pip check
 ```
 
-The `pyproject.toml` file is the authoritative declaration of project dependencies.
+The root `pyproject.toml` file is the authoritative package metadata and dependency declaration.
 
 
 
@@ -84,7 +84,9 @@ The application requires the following Firebase configuration parameter:
 | ------------------ | ------------------------------------------------------------ |
 | `FIREBASE_API_KEY` | Firebase project Web API key used for authentication requests. |
 
-For local Streamlit execution, configure the parameter in `.streamlit/secrets.toml`:
+For standalone execution, the package checks Streamlit secrets first, then the
+repository-root `.env` file and process environment. A local Streamlit secret
+can be configured as follows:
 
 ```text
 FIREBASE_API_KEY = "your-firebase-api-key"
@@ -288,3 +290,64 @@ Streamlit page. The component does not set page configuration, persist identity,
 or trigger an application rerun.
 
 For a complete independent wheel-installation and consumer-owned authorization/session example, see the [Streamlit consumer reference](../examples/streamlit_consumer/README.md).
+
+
+### 13. Public Configuration Errors and API Stability
+
+The package root exports seven supported names: `AuthenticationSettings`,
+`AuthenticationConfigurationError`, `AuthenticationContainer`,
+`AuthenticatedIdentity`, `AuthenticationStatus`, `LoginResult`, and
+`build_authentication_container`. Consumers should use those root imports and
+`container.login_form.render()`. Internal module paths, infrastructure
+adapters, and the container's controller and presenter attributes are
+implementation details.
+
+Consumers should inject `AuthenticationSettings(firebase_api_key=...)`.
+Explicit settings do not load package configuration. The standalone builder
+mode uses `project_root=Path(...)` and the package's standalone secret
+providers. Use exactly one mode. Missing, malformed, or ambiguous expected
+configuration raises `AuthenticationConfigurationError`; unexpected
+programming errors are not reclassified as configuration errors.
+
+The form returns `None` when not submitted and a `LoginResult` after an
+authentication attempt. `SUCCESS` contains a Firebase UID and email;
+`INVALID_CREDENTIALS` and `SERVICE_UNAVAILABLE` contain no identity. The
+consumer still owns authorization, application sessions, expiration, logout,
+and protected-data access.
+
+
+### 14. Development and Private Release Preparation
+
+The package requires Python `>=3.12` and declares
+`streamlit>=1.56,<2.0`. The supported matrix was verified on Python 3.12.10
+with Streamlit 1.56.0 and 1.68.0. This does not establish compatibility with
+every version in the declared range.
+
+Run authentication package tests from the repository root:
+
+```powershell
+python -m pytest -q
+```
+
+Run the reference consumer suite separately:
+
+```powershell
+Set-Location examples\streamlit_consumer
+python -m pytest -q
+Set-Location ..\..
+```
+
+The root `pyproject.toml` is authoritative. Use `python -m pip install -e
+".[dev]"` only for development. Temporary verification wheels are not release
+artifacts. The private release procedure will build a wheel and source
+distribution from an approved commit, inspect their contents and metadata,
+calculate SHA-256 hashes, install and test them independently, then retain the
+exact verified artifacts. An authorized private distribution must use those
+artifacts; do not install an unqualified public package with the same name.
+
+Before a release, record the source commit, Python/build-tool versions,
+dependency checks, separate package and consumer test results for both verified
+Streamlit versions, artifact inventory, and SHA-256 values. Integrate the
+reviewed branch only after remote-state verification. The release tag and
+artifacts must identify the same source commit. Publishing, tagging, and
+remote Git changes require separate owner authorization.

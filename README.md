@@ -1,122 +1,160 @@
-# Firebase Authentication Streamlit App
+# auth-firebase
 
-## Application Description
+auth-firebase is a reusable Python package for Firebase email/password authentication and a reusable Streamlit login interface. After Firebase accepts credentials, it returns the authenticated Firebase UID and email. The consuming application owns authorization and its application session.
 
-A reusable Python authentication package providing an email-and-password login interface using Firebase Authentication and Streamlit.
+## Private distribution and ownership
 
-The package is implemented according to Clean Architecture principles, separating application logic, interface adapters, infrastructure, and presentation components.
+Copyright © 2026 Justin Beres. This package is proprietary and is not licensed for public distribution. Use in an independently maintained application requires express authorization from the copyright owner. See [LICENSE](LICENSE). Third-party dependencies retain their own license terms.
 
-Following successful authentication, the application returns the authenticated user's Firebase UID and email address.
+The initial distribution method is an authorized, controlled wheel. No public package-registry release is offered. Do not install an unqualified auth-firebase from a public registry.
 
-The package supports Python 3.12 and later. The consuming application owns
-configuration retrieval, authorization decisions, and persistent session
-management.
+Once the approved private release wheel is available, install that authorized artifact:
 
-## Current Capabilities
+    python -m pip install .\auth_firebase-0.1.0-py3-none-any.whl
 
-- Firebase email/password authentication.
-- Direct communication with the Firebase Authentication REST API.
-- Streamlit login interface.
-- Authentication controller and application use case.
-- Application-defined authentication port.
-- Controlled authentication and infrastructure error handling.
-- Standalone application execution.
+The wheel must be obtained from an owner-approved distribution location and verified using its published SHA-256. The existing verification wheels are development artifacts, not the approved release artifacts.
 
-## Standalone Execution
+## Supported public API
 
-Install the package and its dependencies from the repository root:
+Import supported interfaces from the package root:
 
-```powershell
-python -m pip install -e ".[dev]"
-```
+- AuthenticationSettings
+- AuthenticationConfigurationError
+- AuthenticationContainer
+- AuthenticatedIdentity
+- AuthenticationStatus
+- LoginResult
+- build_authentication_container
 
-The editable install makes the `src/auth_firebase` package available through
-its installed `auth_firebase` namespace while you develop the standalone app.
+The documented consumer operation is container.login_form.render(). Internal module paths, infrastructure adapters, controller and presenter attributes, and other implementation details are not part of the supported compatibility contract. The reference consumer is an example, not a stable library API.
 
-Launch the standalone Streamlit application:
+## Consumer usage
 
-```powershell
-python -m streamlit run src/auth_firebase/main.py
-```
+Obtain configuration using the consumer application's own configuration provider and inject it explicitly:
 
-## Consuming Application
+    import streamlit as st
 
-Install `auth-firebase` into the consuming application's environment from the
-approved package source or a built wheel. During package development, use an
-editable installation from this repository:
+    from auth_firebase import (
+        AuthenticationSettings,
+        build_authentication_container,
+    )
 
-```powershell
-python -m pip install -e ".[dev]"
-```
+    settings = AuthenticationSettings(
+        firebase_api_key=st.secrets["FIREBASE_API_KEY"],
+    )
+    container = build_authentication_container(settings=settings)
 
-The public interfaces are `AuthenticationSettings`,
-`AuthenticationContainer`, `AuthenticatedIdentity`, `AuthenticationStatus`,
-`LoginResult`, `AuthenticationConfigurationError`, and
-`build_authentication_container`.
+    result = container.login_form.render()
+    if result is not None and result.success:
+        identity = result.identity
+        assert identity is not None
+        # The consumer must authorize this identity before creating a session.
 
-The consuming application supplies its own Firebase API key. A Streamlit host
-can read its own secret store and inject the value:
+The example demonstrates authentication-result handoff only. Do not render protected content solely because authentication succeeded.
 
-```python
-import streamlit as st
+## Configuration and construction
 
-from auth_firebase import (
-    AuthenticationSettings,
-    AuthenticationStatus,
-    AuthenticationContainer,
-    build_authentication_container,
-)
+AuthenticationSettings(firebase_api_key: str) is immutable, validates and trims the supplied API key, and hides it from its representation. Explicit settings do not read the package's .env, Streamlit secrets, current working directory, or repository layout.
 
-settings = AuthenticationSettings(
-    firebase_api_key=st.secrets["FIREBASE_API_KEY"],
-)
-container: AuthenticationContainer = build_authentication_container(
-    settings=settings,
-    widget_key_prefix="device_auth",
-)
+build_authentication_container has the following public signature:
 
-result = container.login_form.render()
-if result is None:
-    pass  # The user has not submitted the form during this run.
-elif result.status is AuthenticationStatus.SUCCESS:
-    identity = result.identity
-    assert identity is not None  # Guaranteed by the LoginResult contract.
-    # The host application applies its own authorization and session policy.
-elif result.status is AuthenticationStatus.INVALID_CREDENTIALS:
-    pass  # The login form already displayed safe user feedback.
-else:
-    pass  # Handle service failure without exposing provider details.
-```
+    def build_authentication_container(
+        project_root: Path | None = None,
+        *,
+        settings: AuthenticationSettings | None = None,
+        widget_key_prefix: str = "auth_firebase",
+    ) -> AuthenticationContainer
 
-`AuthenticationSettings` is immutable and hides the API key from its
-representation. `build_authentication_container(settings=...)` does not read
-the package's `.env` file or Streamlit secrets. The existing standalone form
-`build_authentication_container(project_root=...)` remains available; passing
-both configuration modes is an error.
+Pass exactly one configuration mode. Consumers should use the explicit settings argument. The project_root mode is retained for the standalone demonstration and loads its Streamlit-secrets, .env, or environment configuration. Supplying both modes, neither mode, invalid settings, missing standalone API-key configuration, or an invalid widget prefix raises AuthenticationConfigurationError. The builder constructs dependencies; it does not authenticate or render widgets.
 
-`LoginResult.status` distinguishes success, rejected credentials, and service
-failure. A successful result carries an `AuthenticatedIdentity` with Firebase
-UID and email from the successful Firebase response. It contains no password,
-API key, ID token, or refresh token. The login form returns `None` when not
-submitted and returns the result after submission. `widget_key_prefix` provides
-a namespace for the form's widget keys.
+Use a distinct widget_key_prefix when embedding multiple login forms on one page.
 
-This result establishes identity for that authentication attempt only. It does
-not provide authorization, persistent authenticated sessions, token refresh,
-or token-revocation checks. The consuming application must independently
-authorize access to protected data and manage any session.
+## Login-form and result contract
 
-## Current Limitations
+container.login_form.render() returns None when no form submission occurred during that application execution. Following a submitted attempt, it returns LoginResult:
 
-The current implementation demonstrates standalone user authentication.
-Persistent authenticated sessions, token lifecycle management, logout, user
-profiles, authorization, and token-revocation validation remain outside the
-current scope.
+- AuthenticationStatus.SUCCESS ("success") includes an AuthenticatedIdentity.
+- AuthenticationStatus.INVALID_CREDENTIALS ("invalid_credentials") has no identity.
+- AuthenticationStatus.SERVICE_UNAVAILABLE ("service_unavailable") has no identity.
 
-The package does not expose a network-accessible authentication API.
+The result exposes status, identity, and the convenience boolean success. On success, identity has uid and email, sourced from Firebase's successful response. A success result must have identity; unsuccessful results must not. The form displays safe feedback. The consumer should branch on status when it needs to distinguish rejected credentials from service failures.
 
-## Documentation
+Expected package configuration failures are represented by AuthenticationConfigurationError. Authentication outcomes are returned in LoginResult. Do not rely on exception behavior from internal modules.
 
-Refer to the Developer Runbook for environment setup, runtime configuration, application execution, and verification procedures.
+## Consumer responsibilities
 
-An independent Streamlit consumer reference demonstrating explicit configuration injection, consumer-owned UID authorization, and local application sessions is available in [`examples/streamlit_consumer`](examples/streamlit_consumer/README.md). Its verification workflow installs the authentication wheel non-editably outside this repository.
+The consumer is responsible for:
+
+- Obtaining and protecting its own configuration.
+- Authorizing the returned identity against a trusted policy.
+- Creating, validating, expiring, and clearing its application session.
+- Handling navigation and logout.
+- Protecting each access to business data and resources.
+- Defining its production security policy.
+
+Authentication establishes identity for the completed login attempt; it does not grant authorization or create a persistent session.
+
+## Compatibility and dependencies
+
+Declared requirements:
+
+- Python >=3.12
+- Streamlit >=1.56,<2.0
+
+Verified environments:
+
+- Python 3.12.10 with Streamlit 1.56.0
+- Python 3.12.10 with Streamlit 1.68.0
+
+The declared Streamlit range is broader than the versions verified. These results do not establish compatibility with every version permitted by the resolver.
+
+Runtime dependencies are streamlit, requests, and python-dotenv. Test tooling is declared in the dev extra.
+
+## Standalone demonstration
+
+From the repository root, install the development checkout and launch the demonstration:
+
+    python -m pip install -e ".[dev]"
+    python -m streamlit run src/auth_firebase/main.py
+
+The standalone host owns page configuration, loads its own configuration, and displays successful identity as demonstration output. The reusable login component does not set page configuration.
+
+## Reference consumer
+
+[examples/streamlit_consumer/README.md](examples/streamlit_consumer/README.md) documents a non-editable wheel installation and a consumer-owned UID allowlist, application session, logout, and protected synthetic dashboard. It is an educational reference, not a production access-control framework.
+
+## Security limitations
+
+The login form masks the password and clears its inputs after submission. Expected failures receive safe messages. The settings representation hides the API key, but representation redaction does not prevent disclosure through explicit serialization or arbitrary logging. The current Firebase REST endpoint transmits its API key in a query parameter; HTTP diagnostics, exception handling, and request logging must be managed carefully. Do not log credentials or configuration indiscriminately.
+
+The package does not return or retain Firebase ID or refresh tokens. It cannot subsequently validate those tokens, detect token revocation, or detect account disablement after login. A consumer-owned session may remain valid after Firebase-side account changes. The reference consumer checks session expiration when Streamlit executes; it does not continuously enforce expiration in an idle browser, and already rendered content may remain visible until the next execution or refresh.
+
+This package has not received a comprehensive independent security audit. No claim is made that dependencies are free of vulnerabilities. Consumers must assess their own operational and data-protection requirements.
+
+## Public API stability and versioning
+
+The supported contract is limited to the seven documented package-root exports, their documented constructors and signatures, public result fields, status names and values, the login-form render() method, result semantics, and expected configuration errors. Internal modules and composition details are not supported public APIs.
+
+Version policy:
+
+| Version | Intended meaning |
+|---|---|
+| 0.1.0 | Initial formal release |
+| 0.1.x | Backward-compatible corrections |
+| 0.x minor increment | New functionality or deliberate documented breaking change during pre-1.0 development |
+| 1.0.0 | Mature public-interface commitment |
+| Post-1.0 patch | Backward-compatible correction |
+| Post-1.0 minor | Backward-compatible functionality |
+| Post-1.0 major | Breaking public-interface change |
+
+Breaking changes during 0.x remain deliberate and documented. Released artifacts must not be silently replaced with different contents under the same version.
+
+See [CHANGELOG.md](CHANGELOG.md) for release history. Version 0.1.0 is pending release; no final release artifacts are claimed here.
+
+## Development and verification
+
+    python -m pip install -e ".[dev]"
+    python -m pytest -q
+    python -m pip check
+
+pyproject.toml is the authoritative package metadata. Temporary verification wheels are not release artifacts. The release procedure will build and inspect the wheel and source distribution from an approved source commit, calculate SHA-256 hashes, install the artifacts independently, and record test and dependency results before any authorized private distribution.

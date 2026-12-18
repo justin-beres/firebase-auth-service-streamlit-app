@@ -27,7 +27,7 @@ from auth_firebase.composition_root.compose_root_config import (
     RuntimeConfiguration,
 )
 from auth_firebase.infrastructure.auth_fb.firebase_auth_settings import (
-    FirebaseAuthApiSettings,
+    AuthenticationSettings as SettingsFromSettingsModule,
 )
 
 
@@ -186,7 +186,7 @@ def test_builder_rejects_missing_or_ambiguous_configuration(kwargs):
 
 
 def test_existing_standalone_project_root_builder_path_is_preserved(monkeypatch, tmp_path):
-    settings = FirebaseAuthApiSettings(firebase_api_key=TEST_API_KEY)
+    settings = AuthenticationSettings(firebase_api_key=TEST_API_KEY)
     loader = Mock(return_value=RuntimeConfiguration(authentication_settings=settings))
     monkeypatch.setattr(root, "load_runtime_config", loader)
 
@@ -194,3 +194,18 @@ def test_existing_standalone_project_root_builder_path_is_preserved(monkeypatch,
 
     loader.assert_called_once_with(project_root=tmp_path)
     assert container.auth_controller._login_user._authentication._api_key == TEST_API_KEY
+
+
+def test_canonical_settings_import_is_the_only_settings_name():
+    assert SettingsFromSettingsModule is AuthenticationSettings
+    assert not hasattr(AuthenticationSettings(firebase_api_key=TEST_API_KEY), "api_key")
+    import auth_firebase.infrastructure.auth_fb.firebase_auth_settings as settings_module
+
+    assert not hasattr(settings_module, "FirebaseAuthApiSettings")
+
+
+def test_legacy_dto_aliases_are_removed():
+    import auth_firebase.application.app_auth_use_case.fb_auth_dtos as dto_module
+
+    assert not hasattr(dto_module, "AuthenticatedUserDTO")
+    assert not hasattr(dto_module, "LoginResultDTO")

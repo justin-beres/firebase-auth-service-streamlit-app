@@ -1,10 +1,6 @@
 # src/application/app_auth_use_case/fb_auth_dtos.py
 
-"""
-AuthenticationResultDTO = auth_fb provider output
-LoginRequestDTO = client input
-LoginResultDTO = application output
-"""
+"""Authentication request, identity, and result DTOs."""
 
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -65,8 +61,3 @@ class LoginResult:
     @property
     def success(self) -> bool:
         return self.status is AuthenticationStatus.SUCCESS
-
-
-# Compatibility names for the existing internal DTO imports.
-AuthenticatedUserDTO = AuthenticatedIdentity
-LoginResultDTO = LoginResult

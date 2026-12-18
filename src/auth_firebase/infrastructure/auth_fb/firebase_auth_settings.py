@@ -2,13 +2,12 @@
 
 from dataclasses import dataclass, field
 
+from auth_firebase.configuration_errors import (
+    AuthenticationConfigurationError,
+)
 from auth_firebase.infrastructure.secret_provider import (
     SecretProvider
 )
-
-
-class AuthenticationConfigurationError(ValueError):
-    """Invalid or ambiguous authentication configuration."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,17 +27,6 @@ class AuthenticationSettings:
             "firebase_api_key",
             self.firebase_api_key.strip(),
         )
-
-    @property
-    def api_key(self) -> str:
-        """Compatibility accessor for the standalone configuration path."""
-        return self.firebase_api_key
-
-
-# Legacy type name for internal imports; the public field is now
-# ``firebase_api_key``.
-FirebaseAuthApiSettings = AuthenticationSettings
-
 
 def load_firebase_client_settings(
         secret_provider: SecretProvider,

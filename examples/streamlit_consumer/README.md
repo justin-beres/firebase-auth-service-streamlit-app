@@ -1,6 +1,6 @@
 # Independent Streamlit Consumer Reference
 
-This small application demonstrates how a separately maintained Streamlit app can install `auth-firebase` from a wheel and use its public interfaces. It is a reference implementation for Phase 3A.3, not a production-ready security framework.
+This small application demonstrates how a separately maintained Streamlit app can install `auth-firebase` from an owner-authorized wheel and use its public interfaces. The package is proprietary; use in another application requires the copyright owner's express authorization. Do not install an unqualified package with the same name from a public registry. This is a reference implementation, not a production-ready security framework.
 
 The example uses Python 3.12 or newer. The authentication package declares `streamlit>=1.56,<2.0`. The Phase 3A.3 matrix verifies this reference against Streamlit 1.56.0 and 1.68.0 using the same non-editable wheel.
 
@@ -99,7 +99,7 @@ This local application session is not a Firebase session. It cannot independentl
 
 ## Build, install, and run
 
-From the authentication repository root, run these PowerShell commands to build a wheel and create a fully separate consumer workspace. Change the Streamlit pin to `1.56.0` to use that compatibility environment instead.
+From the authentication repository root, run these PowerShell commands to build a temporary development wheel and create a fully separate consumer workspace. This wheel is for verification only; it is not the final release artifact. For private release verification, obtain the exact owner-approved wheel, verify its SHA-256, and install that local artifact. Do not install the package by an unqualified registry name. Change the Streamlit pin to `1.56.0` to use that compatibility environment instead.
 
 ```powershell
 \.venv-package\Scripts\Activate.ps1

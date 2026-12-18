@@ -7,6 +7,7 @@ from auth_firebase.application.app_auth_use_case.fb_auth_dtos import (
 )
 from auth_firebase.gui.streamlit import app as standalone_app
 from auth_firebase import main as standalone_main
+from auth_firebase import AuthenticationConfigurationError
 
 
 def test_standalone_host_renders_the_container_login_form(monkeypatch, tmp_path):
@@ -50,3 +51,28 @@ def test_standalone_main_displays_identity_outside_reusable_form(monkeypatch):
     )
     write.assert_called_once_with("Firebase UID: `firebase-uid`")
     caption.assert_called_once_with("Email: person@example.com")
+
+
+def test_standalone_main_displays_safe_configuration_error(monkeypatch):
+    error = AuthenticationConfigurationError("Missing FIREBASE_API_KEY")
+    set_page_config = Mock()
+    display_error = Mock()
+    monkeypatch.setattr(
+        standalone_main,
+        "build_authentication_container",
+        Mock(side_effect=error),
+    )
+    monkeypatch.setattr(standalone_main.st, "set_page_config", set_page_config)
+    monkeypatch.setattr(standalone_main.st, "error", display_error)
+
+    standalone_main.main()
+
+    set_page_config.assert_called_once_with(
+        page_title="App Authentication",
+        layout="centered",
+    )
+    display_error.assert_called_once_with(
+        "Authentication configuration is missing or invalid. "
+        "Configure FIREBASE_API_KEY and try again."
+    )
+    assert "Missing FIREBASE_API_KEY" not in str(display_error.call_args)

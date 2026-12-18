@@ -6,14 +6,18 @@ import pytest
 import requests
 
 from auth_firebase.application.app_auth_use_case.fb_auth_dtos import (
-    AuthenticatedUserDTO,
+    AuthenticatedIdentity,
 )
 from auth_firebase.application.app_auth_use_case.ports import (
     AuthenticationError,
     AuthenticationServiceError,
 )
 from auth_firebase.infrastructure.auth_fb.firebase_auth_settings import (
+    AuthenticationSettings,
     load_firebase_client_settings,
+)
+from auth_firebase.configuration_errors import (
+    AuthenticationConfigurationError,
 )
 from auth_firebase.infrastructure.auth_fb.firebase_client_auth_service import (
     FirebaseAuthenticationAdapter,
@@ -59,9 +63,9 @@ def test_success_sends_auth_request_and_maps_uid_and_email(monkeypatch):
 
     user = make_adapter().authenticate(EMAIL, PASSWORD)
 
-    assert user == AuthenticatedUserDTO(
-        email=EMAIL,
+    assert user == AuthenticatedIdentity(
         uid="firebase-uid-123",
+        email=EMAIL,
     )
     post.assert_called_once_with(
         FirebaseAuthenticationAdapter.SIGN_IN_ENDPOINT,
@@ -191,7 +195,16 @@ class MissingSecretProvider(SecretProvider):
 
 
 def test_missing_api_key_configuration_is_clear_and_safe():
-    with pytest.raises(RuntimeError) as raised:
+    with pytest.raises(AuthenticationConfigurationError) as raised:
         load_firebase_client_settings(MissingSecretProvider())
 
-    assert str(raised.value) == "Missing required secret: FIREBASE_API_KEY"
+    assert str(raised.value) == (
+        "Required configuration value FIREBASE_API_KEY must be a non-empty string."
+    )
+
+
+def test_firebase_settings_alias_is_removed():
+    import auth_firebase.infrastructure.auth_fb.firebase_auth_settings as settings_module
+
+    assert not hasattr(settings_module, "FirebaseAuthApiSettings")
+    assert AuthenticationSettings(firebase_api_key=API_KEY).firebase_api_key == API_KEY

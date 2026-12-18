@@ -2,7 +2,9 @@
 
 from typing import Protocol
 
-from auth_firebase.application.app_auth_use_case.fb_auth_dtos import AuthenticatedUserDTO
+from auth_firebase.application.app_auth_use_case.fb_auth_dtos import (
+    AuthenticatedIdentity,
+)
 
 
 class AuthenticationError(Exception):
@@ -18,5 +20,5 @@ class AuthenticationPort(Protocol):
             self,
             email: str,
             password: str,
-    ) -> AuthenticatedUserDTO:
+    ) -> AuthenticatedIdentity:
         ...

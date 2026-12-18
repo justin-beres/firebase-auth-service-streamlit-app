@@ -4,6 +4,9 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 import os
 
+from auth_firebase.configuration_errors import (
+    AuthenticationConfigurationError,
+)
 from dotenv import load_dotenv
 
 
@@ -19,9 +22,12 @@ class SecretProvider(ABC):
     def get_required(self, name: str) -> str:
         value = self.get(name)
 
-        if value is None or not value.strip():
-            raise RuntimeError(
-                f"Missing required secret: {name}"
+        if (
+            not isinstance(value, str)
+            or not value.strip()
+        ):
+            raise AuthenticationConfigurationError(
+                f"Required configuration value {name} must be a non-empty string."
             )
 
         return value.strip()
@@ -38,15 +44,22 @@ class StreamlitSecretProvider(SecretProvider):
         except ImportError:
             return default
 
+        from streamlit.errors import StreamlitSecretNotFoundError
+
         try:
             value = st.secrets.get(name, default)
-        except Exception:
+        except StreamlitSecretNotFoundError:
             return default
 
         if value is None:
             return None
 
-        return str(value).strip()
+        if not isinstance(value, str):
+            raise AuthenticationConfigurationError(
+                f"Configuration value {name} must be a string."
+            )
+
+        return value.strip()
 
 
 class EnvSecretProvider(SecretProvider):
