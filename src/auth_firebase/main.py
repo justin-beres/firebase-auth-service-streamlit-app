@@ -7,16 +7,11 @@ python -m streamlit run src/auth_firebase/main.py.
 
 from pathlib import Path
 
-import sys
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
+from auth_firebase.gui.streamlit.app import run_app
 
-from src.auth_firebase.gui.streamlit.app import run_app
-
-from src.auth_firebase.composition_root.compose_app_authentication import (
+from auth_firebase.composition_root.compose_app_authentication import (
     AuthenticationContainer,
     build_authentication_container,
 )

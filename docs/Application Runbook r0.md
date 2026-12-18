@@ -62,6 +62,9 @@ Install the application and its declared dependencies:
 python -m pip install -e ".[dev]"
 ```
 
+This editable installation exposes `src/auth_firebase` through the
+`auth_firebase` import namespace used by the package and standalone app.
+
 Verify dependency integrity:
 
 ```powershell

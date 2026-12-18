@@ -2,7 +2,7 @@
 
 from typing import Protocol
 
-from src.auth_firebase.application.app_auth_use_case.fb_auth_dtos import AuthenticatedUserDTO
+from auth_firebase.application.app_auth_use_case.fb_auth_dtos import AuthenticatedUserDTO
 
 
 class AuthenticationError(Exception):

@@ -11,10 +11,10 @@ from requests.exceptions import (
 
 import requests
 
-from src.auth_firebase.application.app_auth_use_case.fb_auth_dtos import (
+from auth_firebase.application.app_auth_use_case.fb_auth_dtos import (
     AuthenticatedUserDTO
 )
-from src.auth_firebase.application.app_auth_use_case.ports import (
+from auth_firebase.application.app_auth_use_case.ports import (
     AuthenticationError,
     AuthenticationServiceError,
     AuthenticationPort,

@@ -6,14 +6,14 @@ from pathlib import Path
 #
 # --- INFRASTRUCTURE CONFIGURATION
 
-from src.auth_firebase.infrastructure.secret_provider import (
+from auth_firebase.infrastructure.secret_provider import (
     EnvSecretProvider,
     StreamlitSecretProvider,
     FallbackSecretProvider,
     SecretProvider,
 )
 
-from src.auth_firebase.infrastructure.auth_fb.firebase_auth_settings import (
+from auth_firebase.infrastructure.auth_fb.firebase_auth_settings import (
     FirebaseAuthApiSettings,
     load_firebase_client_settings,
 )

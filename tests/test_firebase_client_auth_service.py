@@ -5,18 +5,20 @@ from unittest.mock import Mock
 import pytest
 import requests
 
-from src.auth_firebase.application.app_auth_use_case import AuthenticatedUserDTO
-from src.auth_firebase.application.app_auth_use_case.ports import (
+from auth_firebase.application.app_auth_use_case.fb_auth_dtos import (
+    AuthenticatedUserDTO,
+)
+from auth_firebase.application.app_auth_use_case.ports import (
     AuthenticationError,
     AuthenticationServiceError,
 )
-from src.auth_firebase.infrastructure.auth_fb.firebase_auth_settings import (
+from auth_firebase.infrastructure.auth_fb.firebase_auth_settings import (
     load_firebase_client_settings,
 )
-from src.auth_firebase.infrastructure.auth_fb.firebase_client_auth_service import (
+from auth_firebase.infrastructure.auth_fb.firebase_client_auth_service import (
     FirebaseAuthenticationAdapter,
 )
-from src.auth_firebase.infrastructure import SecretProvider
+from auth_firebase.infrastructure.secret_provider import SecretProvider
 
 
 API_KEY = "test-api-key"
@@ -51,7 +53,7 @@ def test_success_sends_auth_request_and_maps_uid_and_email(monkeypatch):
     )
     post = Mock(return_value=response)
     monkeypatch.setattr(
-        "src.infrastructure.auth_fb.firebase_client_auth_service.requests.post",
+        "auth_firebase.infrastructure.auth_fb.firebase_client_auth_service.requests.post",
         post,
     )
 
@@ -79,7 +81,7 @@ def test_invalid_credentials_raise_safe_authentication_error(monkeypatch):
         status_code=400,
     )
     monkeypatch.setattr(
-        "src.infrastructure.auth_fb.firebase_client_auth_service.requests.post",
+        "auth_firebase.infrastructure.auth_fb.firebase_client_auth_service.requests.post",
         Mock(return_value=response),
     )
 
@@ -102,7 +104,7 @@ def test_invalid_credentials_raise_safe_authentication_error(monkeypatch):
 )
 def test_connection_and_timeout_failures_are_safe(monkeypatch, request_error):
     monkeypatch.setattr(
-        "src.infrastructure.auth_fb.firebase_client_auth_service.requests.post",
+        "auth_firebase.infrastructure.auth_fb.firebase_client_auth_service.requests.post",
         Mock(side_effect=request_error),
     )
 
@@ -120,7 +122,7 @@ def test_non_authentication_http_error_is_service_error(monkeypatch):
         status_code=400,
     )
     monkeypatch.setattr(
-        "src.infrastructure.auth_fb.firebase_client_auth_service.requests.post",
+        "auth_firebase.infrastructure.auth_fb.firebase_client_auth_service.requests.post",
         Mock(return_value=response),
     )
 
@@ -144,7 +146,7 @@ def test_non_authentication_http_error_is_service_error(monkeypatch):
 def test_malformed_success_payload_is_service_error(monkeypatch, payload):
     response = make_response(payload)
     monkeypatch.setattr(
-        "src.infrastructure.auth_fb.firebase_client_auth_service.requests.post",
+        "auth_firebase.infrastructure.auth_fb.firebase_client_auth_service.requests.post",
         Mock(return_value=response),
     )
 
@@ -160,7 +162,7 @@ def test_invalid_json_payload_is_service_error(monkeypatch):
     response = make_response(None)
     response.json.side_effect = ValueError("sensitive response body")
     monkeypatch.setattr(
-        "src.infrastructure.auth_fb.firebase_client_auth_service.requests.post",
+        "auth_firebase.infrastructure.auth_fb.firebase_client_auth_service.requests.post",
         Mock(return_value=response),
     )
 

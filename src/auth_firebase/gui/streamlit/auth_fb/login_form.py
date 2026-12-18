@@ -2,17 +2,17 @@
 
 import streamlit as st
 
-from src.auth_firebase.application.app_auth_use_case.ports import (
+from auth_firebase.application.app_auth_use_case.ports import (
     AuthenticationError
 )
-from src.auth_firebase.gui.streamlit.shared_streamlit_utils import (
+from auth_firebase.gui.streamlit.shared_streamlit_utils import (
     SIGN_IN_BUTTON_KEY,
     format_button_auth_sign_in,
 )
-from src.auth_firebase.interface_adapters.auth_controllers.auth_controller import (
+from auth_firebase.interface_adapters.auth_controllers.auth_controller import (
     AuthController
 )
-from src.auth_firebase.interface_adapters.presenters.auth.auth_presenter import (
+from auth_firebase.interface_adapters.presenters.auth.auth_presenter import (
     AuthPresenter
 )
 
