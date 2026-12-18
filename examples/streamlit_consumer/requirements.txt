@@ -1,3 +1,4 @@
 # Install the authentication package from the locally built wheel separately.
-streamlit>=1.56,<2.0
+streamlit>=1.66.1,<2.0
+pillow>=13.0.0
 pytest>=8.0,<10.0

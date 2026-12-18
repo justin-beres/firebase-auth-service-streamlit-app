@@ -18,8 +18,10 @@ All notable changes to this package will be documented in this file.
 ### Compatibility
 
 - Requires Python 3.12 or later.
-- Declares `streamlit>=1.56,<2.0`.
-- Verified with Python 3.12.10 and Streamlit 1.56.0 and 1.68.0.
+- Declares `streamlit>=1.66.1,<2.0` and `pillow>=13.0.0` as its security-related image dependency floor.
+- The revised dependency baseline follows the Phase 3A.4.3.1A Pillow advisory and compatibility investigation; consumer applications must maintain complete hash-verified deployment locks.
+- The supported authentication interface is unchanged.
+- Historical candidate checks included Python 3.12.10 with Streamlit 1.56.0 and 1.68.0. Remediated package verification is performed separately before release.
 
 ### Limitations
 

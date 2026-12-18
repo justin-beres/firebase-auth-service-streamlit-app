@@ -2,7 +2,11 @@
 
 This small application demonstrates how a separately maintained Streamlit app can install `auth-firebase` from an owner-authorized wheel and use its public interfaces. The package is proprietary; use in another application requires the copyright owner's express authorization. Do not install an unqualified package with the same name from a public registry. This is a reference implementation, not a production-ready security framework.
 
-The example uses Python 3.12 or newer. The authentication package declares `streamlit>=1.56,<2.0`. The Phase 3A.3 matrix verifies this reference against Streamlit 1.56.0 and 1.68.0 using the same non-editable wheel.
+The example uses Python 3.12 or newer. The authentication package declares `streamlit>=1.66.1,<2.0` and `pillow>=13.0.0`. Candidate verification used Python 3.12.10 with Streamlit 1.66.1/Pillow 13.0.0 and Streamlit 1.68.0/Pillow 13.0.0. Streamlit 1.68.0 with Pillow 13.0.0 is the recommended initial deployment selection, subject to consumer verification. Earlier Streamlit 1.56.0 results are historical; 1.56.0 and 1.66.0 are below the current supported minimum. Other permitted versions have not all been tested.
+
+Pillow is installed through Streamlit; the authentication package does not directly import it. The security floor is explicit because Streamlit 1.66.1 permits, but does not require, Pillow 13.0.0. Normal dependency resolution must be allowed to enforce the package's minimums; do not bypass or ignore conflicts. This is a point-in-time dependency assessment, not a comprehensive security audit.
+
+Each consumer application owns its complete platform-specific deployment lock: exact direct and transitive versions, approved hashes, the exact authorized auth-firebase artifact identity and hash, target Python/platform, and a repeatable update process. Consumers must verify artifacts and reassess dependencies regularly. `streamlit==1.68.0` plus `pillow==13.0.0` is only a recommended pair, not a complete lock. Use a complete hash-verified requirements lock for controlled deployments.
 
 ## Responsibilities
 
@@ -99,7 +103,7 @@ This local application session is not a Firebase session. It cannot independentl
 
 ## Build, install, and run
 
-From the authentication repository root, run these PowerShell commands to build a temporary development wheel and create a fully separate consumer workspace. This wheel is for verification only; it is not the final release artifact. For private release verification, obtain the exact owner-approved wheel, verify its SHA-256, and install that local artifact. Do not install the package by an unqualified registry name. Change the Streamlit pin to `1.56.0` to use that compatibility environment instead.
+From the authentication repository root, run these PowerShell commands to build a temporary development wheel and create a fully separate consumer workspace. This wheel is for verification only; it is not the final release artifact. For private release verification, obtain the exact owner-approved wheel, verify its SHA-256, and install that local artifact. Do not install the package by an unqualified registry name. The consumer requirements allow Streamlit 1.66.1 or newer (below 2.0) and require Pillow 13.0.0 or newer; use explicit tested selections for controlled verification.
 
 ```powershell
 \.venv-package\Scripts\Activate.ps1
@@ -112,7 +116,7 @@ Copy-Item "$repo\examples\streamlit_consumer\.streamlit" "$workspace\consumer" -
 python -m venv "$workspace\venv"
 $python = "$workspace\venv\Scripts\python.exe"
 $wheel = Get-ChildItem "$workspace\wheels\*.whl" | Select-Object -First 1
-& $python -m pip install "streamlit==1.68.0" "pytest>=8.0,<10.0" $wheel.FullName
+& $python -m pip install "streamlit==1.68.0" "pillow==13.0.0" "pytest>=8.0,<10.0" $wheel.FullName
 Set-Location "$workspace\consumer"
 Copy-Item .streamlit\secrets.toml.example .streamlit\secrets.toml
 ```
@@ -122,6 +126,7 @@ Edit `.streamlit\secrets.toml` locally with a dedicated test-project key and aut
 ```powershell
 & "$workspace\venv\Scripts\Activate.ps1"
 python -c "import auth_firebase; print(auth_firebase.__file__)"
+python -m pip show auth-firebase streamlit pillow
 python -m pip check
 python -m pytest -q
 ```

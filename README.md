@@ -96,19 +96,33 @@ Authentication establishes identity for the completed login attempt; it does not
 
 ## Compatibility and dependencies
 
-Declared requirements:
+Declared requirements in the package metadata:
 
 - Python >=3.12
-- Streamlit >=1.56,<2.0
+- Streamlit >=1.66.1,<2.0
+- requests >=2.31,<3
+- python-dotenv >=1.0,<2
+- Pillow >=13.0.0
 
-Verified environments:
+The package supports Streamlit 1.66.1 and newer within the declared `<2.0` range, subject to the dependency requirements above. The verified versions are narrower than that permitted range:
 
-- Python 3.12.10 with Streamlit 1.56.0
-- Python 3.12.10 with Streamlit 1.68.0
+- Candidate investigation: Python 3.12.10 with Streamlit 1.66.1 and Pillow 13.0.0, and with Streamlit 1.68.0 and Pillow 13.0.0.
+- Recommended initial deployment selection: Python 3.12.10, Streamlit 1.68.0, and Pillow 13.0.0, subject to each consumer application's own verification.
+- Streamlit 1.56.0 and 1.66.0 are below the supported minimum. The earlier tests of 1.56.0 are historical and do not make it a supported version.
 
-The declared Streamlit range is broader than the versions verified. These results do not establish compatibility with every version permitted by the resolver.
+These checks do not establish compatibility with every version permitted by the resolver, every later Python release, or every consumer dependency combination. Versions not explicitly tested should be treated as permitted but unverified until checked in the consuming application.
 
-Runtime dependencies are streamlit, requests, and python-dotenv. Test tooling is declared in the dev extra.
+### Pillow security floor
+
+Pillow is a transitive dependency of Streamlit and is also an explicit security-related dependency floor for this package. The authentication package does not directly import Pillow. The Phase 3A.4.3.1A investigation found that earlier supported Streamlit releases prevented installation of the then-verified patched Pillow release. Streamlit 1.66.1 permits Pillow 13.0.0, but its own Pillow range also permits affected older versions; the package therefore declares `pillow>=13.0.0` to reject those versions through normal dependency resolution. This floor reflects the advisory assessment at the time and may need to rise as new releases and advisories appear. Do not bypass the resolver or ignore dependency conflicts.
+
+### Consumer deployment dependency locks
+
+The package metadata expresses functional compatibility and justified minimum/security floors. Each consuming application owns its complete runtime dependency manifest and resolved deployment closure, including platform-specific selections, exact direct and transitive versions, artifact hashes, the exact authorized auth-firebase artifact identity and hash, target Python version/platform, and an auditable lock regeneration and update process. Consumers must verify artifact integrity, periodically reassess vulnerabilities, and test dependency updates before deployment.
+
+The pair `streamlit==1.68.0` and `pillow==13.0.0` is a recommended candidate selection, not a complete deployment lock. Do not treat a short constraints file as a full lock. A deployment process may use pip hash-checking mode with a complete, generated requirements lock that includes hashes for every installed distribution. No universal production lock is provided for this reusable package.
+
+The security review is point-in-time and is not a comprehensive security audit. A clean scan does not guarantee that dependencies are free of vulnerabilities.
 
 ## Standalone demonstration
 

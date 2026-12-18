@@ -318,10 +318,44 @@ and protected-data access.
 
 ### 14. Development and Private Release Preparation
 
-The package requires Python `>=3.12` and declares
-`streamlit>=1.56,<2.0`. The supported matrix was verified on Python 3.12.10
-with Streamlit 1.56.0 and 1.68.0. This does not establish compatibility with
-every version in the declared range.
+The package requires Python `>=3.12` and declares these runtime dependencies
+in the authoritative root `pyproject.toml`:
+
+```text
+streamlit>=1.66.1,<2.0
+requests>=2.31,<3
+python-dotenv>=1.0,<2
+pillow>=13.0.0
+```
+
+Streamlit 1.66.1 is the minimum supported version. Candidate compatibility
+verification used Python 3.12.10 with Streamlit 1.66.1 and Pillow 13.0.0,
+and with Streamlit 1.68.0 and Pillow 13.0.0. The latter pair is the
+recommended initial deployment selection, subject to each consumer's own
+verification. These checks do not establish compatibility with every
+permitted Streamlit release or later Python version. Streamlit 1.56.0 and
+1.66.0 were tested historically but are no longer supported. The remediated
+package must be verified independently after its source is committed; these
+candidate results are not final-artifact verification.
+
+Pillow is a transitive Streamlit dependency and is also declared directly as
+a security floor. The Phase 3A.4.3.1A investigation found that Streamlit
+1.66.1 permits, but does not itself require, Pillow 13.0.0. The explicit
+`pillow>=13.0.0` package requirement prevents the previously affected older
+Pillow version from satisfying the package requirement through normal
+resolution. Do not bypass the dependency resolver or ignore conflicts. This
+point-in-time dependency assessment is not a comprehensive security audit;
+reassess dependencies as advisories and releases change.
+
+Each consuming application owns its complete deployment dependency lock. It
+must capture exact direct and transitive runtime versions, approved artifact
+hashes, the exact authorized auth-firebase artifact identity and hash, target
+Python and platform, and an auditable regeneration/update procedure. Verify
+artifact integrity and reassess vulnerabilities when updating. The pair
+`streamlit==1.68.0` and `pillow==13.0.0` is only a tested candidate selection,
+not a complete lock. A controlled deployment should install from a complete
+hash-verified lock (for example, with pip hash-checking mode). The reusable
+package does not provide a universal production lock.
 
 Run authentication package tests from the repository root:
 
@@ -346,8 +380,11 @@ exact verified artifacts. An authorized private distribution must use those
 artifacts; do not install an unqualified public package with the same name.
 
 Before a release, record the source commit, Python/build-tool versions,
-dependency checks, separate package and consumer test results for both verified
-Streamlit versions, artifact inventory, and SHA-256 values. Integrate the
+dependency checks and vulnerability assessment, separate package and consumer
+test results for both candidate Streamlit versions, artifact inventory, and
+SHA-256 values. Rebuild and reverify final release artifacts from the approved
+remediated source commit; temporary verification wheels are not release
+artifacts. Integrate the
 reviewed branch only after remote-state verification. The release tag and
 artifacts must identify the same source commit. Publishing, tagging, and
 remote Git changes require separate owner authorization.

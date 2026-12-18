@@ -11,9 +11,10 @@ license = "LicenseRef-Proprietary"
 license-files = ["LICENSE"]
 
 dependencies = [
-    "streamlit>=1.56,<2.0",
+    "streamlit>=1.66.1,<2.0",
     "requests>=2.31,<3",
     "python-dotenv>=1.0,<2",
+    "pillow>=13.0.0",
 ]
 
 [project.optional-dependencies]
