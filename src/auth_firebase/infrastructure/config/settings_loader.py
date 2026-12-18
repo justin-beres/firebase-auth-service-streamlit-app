@@ -2,10 +2,10 @@
 
 from pathlib import Path
 
-from src.auth_firebase.infrastructure.config.path_settings_loader import (
+from auth_firebase.infrastructure.config.path_settings_loader import (
     resolve_config_path,
 )
-from src.auth_firebase.infrastructure.config.settings_model import (
+from auth_firebase.infrastructure.config.settings_model import (
     Settings,
 )
 

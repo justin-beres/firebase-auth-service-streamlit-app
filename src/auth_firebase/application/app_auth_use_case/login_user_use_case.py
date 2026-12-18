@@ -1,11 +1,11 @@
 # src/application/auth_fb/login_user_use_case.py
 
-from src.auth_firebase.application.app_auth_use_case.fb_auth_dtos import (
+from auth_firebase.application.app_auth_use_case.fb_auth_dtos import (
     AuthenticatedUserDTO,
     LoginRequestDTO,
     LoginResultDTO,
 )
-from src.auth_firebase.application.app_auth_use_case.ports import (
+from auth_firebase.application.app_auth_use_case.ports import (
     AuthenticationPort
 )
 

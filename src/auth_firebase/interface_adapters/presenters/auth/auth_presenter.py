@@ -1,9 +1,9 @@
 # src/interface_adapters/presenters/auth_controllers/auth_presenter.py
 
-from src.auth_firebase.application.app_auth_use_case.fb_auth_dtos import (
+from auth_firebase.application.app_auth_use_case.fb_auth_dtos import (
     LoginResultDTO
 )
-from src.auth_firebase.interface_adapters.view_models.auth.auth_view_models import (
+from auth_firebase.interface_adapters.view_models.auth.auth_view_models import (
     AuthViewModel
 )
 

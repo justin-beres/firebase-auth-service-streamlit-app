@@ -26,6 +26,9 @@ Install the package and its dependencies from the repository root:
 python -m pip install -e ".[dev]"
 ```
 
+The editable install makes the `src/auth_firebase` package available through
+its installed `auth_firebase` namespace while you develop the standalone app.
+
 Launch the standalone Streamlit application:
 
 ```powershell

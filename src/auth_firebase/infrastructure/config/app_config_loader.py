@@ -6,7 +6,7 @@ from typing import Any, Mapping
 
 import json
 
-from src.auth_firebase.infrastructure.config.app_config_models import (
+from auth_firebase.infrastructure.config.app_config_models import (
     AppRuntimeConfig,
     GoogleSheetsConfig,
     SheetSpec,

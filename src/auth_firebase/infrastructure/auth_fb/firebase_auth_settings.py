@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from src.auth_firebase.infrastructure.secret_provider import (
+from auth_firebase.infrastructure.secret_provider import (
     SecretProvider
 )
 
