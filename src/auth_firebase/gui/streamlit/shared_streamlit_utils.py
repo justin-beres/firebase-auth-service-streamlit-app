@@ -16,17 +16,29 @@ BUTTON_FONT_SIZE = 1.15
 
 # --- BUTTONS
 
-def format_button_auth_sign_in() -> None:
+def format_button_auth_sign_in(
+        button_key: str = SIGN_IN_BUTTON_KEY,
+) -> None:
+    if (
+            not isinstance(button_key, str)
+            or not button_key
+            or not all(
+                character.isalnum() or character in "_-"
+                for character in button_key
+            )
+    ):
+        raise ValueError("button_key contains unsupported characters.")
+
     st.html(
         f"""
         <style>
-        .st-key-{SIGN_IN_BUTTON_KEY} button {{
+        .st-key-{button_key} button {{
             background-color: {GREEN_DARK};
             color: {WHITE};
             border-color: {GREEN_DARK};
         }}
 
-        .st-key-{SIGN_IN_BUTTON_KEY} button p {{
+        .st-key-{button_key} button p {{
             font-size: {BUTTON_FONT_SIZE}rem;
             font-weight: 600;
             color: {WHITE};

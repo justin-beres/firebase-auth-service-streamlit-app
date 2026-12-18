@@ -95,18 +95,23 @@ class FirebaseAuthenticationAdapter(AuthenticationPort):
         user_id = user.get("localId")
         if (
                 not isinstance(user_email, str)
-                or not user_email
+                or not user_email.strip()
                 or not isinstance(user_id, str)
-                or not user_id
+                or not user_id.strip()
         ):
             raise AuthenticationServiceError(
                 "Firebase Authentication returned an invalid response."
             )
 
-        return AuthenticatedUserDTO(
-            email=user_email,
-            uid=user_id,
-        )
+        try:
+            return AuthenticatedUserDTO(
+                email=user_email,
+                uid=user_id,
+            )
+        except ValueError:
+            raise AuthenticationServiceError(
+                "Firebase Authentication returned an invalid response."
+            ) from None
 
     def _is_authentication_rejection(self, response: Any) -> bool:
         if response.status_code != 400:

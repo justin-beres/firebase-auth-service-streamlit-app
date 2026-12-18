@@ -4,8 +4,8 @@ from pathlib import Path
 
 import streamlit as st
 
-from auth_firebase.gui.streamlit.auth_fb.login_form import (
-    LoginForm
+from auth_firebase.application.app_auth_use_case.fb_auth_dtos import (
+    LoginResult,
 )
 from auth_firebase.composition_root.compose_app_authentication import (
     AuthenticationContainer,
@@ -45,7 +45,7 @@ def run_app(
         project_root: Path,
         authentication: AuthenticationContainer,
         favicon_path_file: Path | str | None = None,
-) -> None:
+) -> LoginResult | None:
     favicon: Path = _validate_favicon(
         project_root,
         favicon_path_file,
@@ -57,7 +57,4 @@ def run_app(
         layout="centered",
     )
 
-    LoginForm(
-        auth_controller=authentication.auth_controller,
-        auth_presenter=authentication.auth_presenter,
-    ).render()
+    return authentication.login_form.render()

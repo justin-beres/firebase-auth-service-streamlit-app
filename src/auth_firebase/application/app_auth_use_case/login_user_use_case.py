@@ -1,12 +1,15 @@
 # src/application/auth_fb/login_user_use_case.py
 
 from auth_firebase.application.app_auth_use_case.fb_auth_dtos import (
-    AuthenticatedUserDTO,
+    AuthenticationStatus,
+    AuthenticatedIdentity,
     LoginRequestDTO,
-    LoginResultDTO,
+    LoginResult,
 )
 from auth_firebase.application.app_auth_use_case.ports import (
-    AuthenticationPort
+    AuthenticationError,
+    AuthenticationPort,
+    AuthenticationServiceError,
 )
 
 
@@ -20,17 +23,26 @@ class LoginUser:
     def execute(
             self,
             request: LoginRequestDTO,
-    ) -> LoginResultDTO:
-        authenticated_user: AuthenticatedUserDTO = (
-            self._authentication.authenticate(
-                email=request.email,
-                password=request.password,
-            ))
+    ) -> LoginResult:
+        try:
+            authenticated_user: AuthenticatedIdentity = (
+                self._authentication.authenticate(
+                    email=request.email,
+                    password=request.password,
+                )
+            )
+        except AuthenticationError:
+            return LoginResult(
+                status=AuthenticationStatus.INVALID_CREDENTIALS,
+                identity=None,
+            )
+        except AuthenticationServiceError:
+            return LoginResult(
+                status=AuthenticationStatus.SERVICE_UNAVAILABLE,
+                identity=None,
+            )
 
-        # --- USER PROFILE: FUTURE DEV
-
-        return LoginResultDTO(
-            user_id=authenticated_user.uid,
-            email=authenticated_user.email,
-            # display_name=user.user_name,
+        return LoginResult(
+            status=AuthenticationStatus.SUCCESS,
+            identity=authenticated_user,
         )

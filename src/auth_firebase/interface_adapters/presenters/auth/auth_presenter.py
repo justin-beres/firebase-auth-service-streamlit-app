@@ -1,7 +1,8 @@
 # src/interface_adapters/presenters/auth_controllers/auth_presenter.py
 
 from auth_firebase.application.app_auth_use_case.fb_auth_dtos import (
-    LoginResultDTO
+    AuthenticationStatus,
+    LoginResult,
 )
 from auth_firebase.interface_adapters.view_models.auth.auth_view_models import (
     AuthViewModel
@@ -10,27 +11,19 @@ from auth_firebase.interface_adapters.view_models.auth.auth_view_models import (
 
 class AuthPresenter:
     @staticmethod
-    def present_success(
-            result: LoginResultDTO
-    ) -> AuthViewModel:
-        return AuthViewModel(
-            success=True,
-            message="Signed in successfully.",
-            user_id=result.user_id,
-            email=result.email,
-        )
-
-    @staticmethod
-    def present_authentication_error() -> AuthViewModel:
-        return AuthViewModel(
-            success=False,
-            message=(
-                ":material/lock: Sign-in failed. Check your email and password, then try again."
-            ),
-        )
-
-    @staticmethod
-    def present_unexpected_error() -> AuthViewModel:
+    def present_result(result: LoginResult) -> AuthViewModel:
+        if result.status is AuthenticationStatus.SUCCESS:
+            return AuthViewModel(
+                success=True,
+                message="Signed in successfully.",
+            )
+        if result.status is AuthenticationStatus.INVALID_CREDENTIALS:
+            return AuthViewModel(
+                success=False,
+                message=(
+                    ":material/lock: Sign-in failed. Check your email and password, then try again."
+                ),
+            )
         return AuthViewModel(
             success=False,
             message=":material/error: Unable to complete sign-in right now. Please try again.",

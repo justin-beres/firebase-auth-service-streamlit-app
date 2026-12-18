@@ -140,8 +140,18 @@ def test_non_authentication_http_error_is_service_error(monkeypatch):
         ["unexpected", "list"],
         {"email": EMAIL},
         {"localId": "firebase-uid-123"},
+        {"email": "  ", "localId": "firebase-uid-123"},
+        {"email": EMAIL, "localId": "  "},
+        {"email": "not-an-email", "localId": "firebase-uid-123"},
     ],
-    ids=["non-object", "missing-uid", "missing-email"],
+    ids=[
+        "non-object",
+        "missing-uid",
+        "missing-email",
+        "empty-email",
+        "empty-uid",
+        "invalid-email",
+    ],
 )
 def test_malformed_success_payload_is_service_error(monkeypatch, payload):
     response = make_response(payload)

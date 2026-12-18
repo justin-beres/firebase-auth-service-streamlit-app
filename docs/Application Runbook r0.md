@@ -47,13 +47,13 @@ Execute the following commands from the repository root using PowerShell.
 Create a Python virtual environment:
 
 ```powershell
-python -m venv .venv
+python -m venv .venv-package
 ```
 
 Activate the virtual environment:
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
+.\.venv-package\Scripts\Activate.ps1
 ```
 
 Install the application and its declared dependencies:
@@ -135,7 +135,10 @@ The login use case delegates authentication to the infrastructure adapter throug
 
 The Firebase infrastructure adapter submits an HTTPS request to the Firebase Authentication REST API and translates the provider response into an application-compatible authentication result.
 
-The result is returned through the application and presentation layers and rendered in the Streamlit interface.
+The application use case returns a `LoginResult` that distinguishes successful
+authentication, rejected credentials, and service failures. The reusable login
+form returns that result to its host while rendering only safe feedback. The
+standalone host displays the returned UID and email as demonstration output.
 
 
 
@@ -143,7 +146,7 @@ The result is returned through the application and presentation layers and rende
 
 #### Successful Authentication
 
-The application renders a successful authentication result containing:
+The standalone host displays the identity returned by Firebase:
 
 - Firebase user UID.
 - Authenticated user email address.
@@ -206,6 +209,11 @@ The following capabilities are outside the scope of the current development vers
 - User permissions and authorization.
 - Cross-application authentication.
 - Public authentication API endpoints.
+- Firebase token refresh or revocation checks.
+
+The package returns identity for a successful authentication attempt only. It
+does not authorize access to protected data or maintain a persistent session.
+The consuming application owns authorization and session policy.
 
 
 
@@ -224,9 +232,57 @@ python -c "import auth_firebase; print(auth_firebase.__file__)"
 Verify the public package interface:
 
 ```powershell
-python -c "from auth_firebase import AuthenticationContainer, build_authentication_container; print('Import successful')"
+python -c "from auth_firebase import AuthenticationSettings, AuthenticationStatus, AuthenticatedIdentity, LoginResult, AuthenticationContainer, build_authentication_container; print('Import successful')"
 ```
 
 The authentication package is intended to be installed as a dependency of consuming applications rather than copied into their source-code directories.
 
 The standalone entry point is intended for development, testing, and demonstration. Consuming applications should use the public package interface instead of invoking the standalone entry point.
+
+
+### 12. Consuming Application Integration
+
+The consuming application obtains the API key from its own configuration
+source and injects it. The authentication package does not read the consumer's
+environment, secrets, or configuration files on its behalf.
+
+```python
+import streamlit as st
+
+from auth_firebase import (
+    AuthenticationSettings,
+    AuthenticationStatus,
+    build_authentication_container,
+)
+
+settings = AuthenticationSettings(
+    firebase_api_key=st.secrets["FIREBASE_API_KEY"],
+)
+container = build_authentication_container(
+    settings=settings,
+    widget_key_prefix="my_app_auth",
+)
+
+result = container.login_form.render()
+if result is not None:
+    if result.status is AuthenticationStatus.SUCCESS:
+        identity = result.identity
+        assert identity is not None  # Guaranteed by the LoginResult contract.
+        # Apply this application's own authorization and session policy.
+    elif result.status is AuthenticationStatus.INVALID_CREDENTIALS:
+        pass  # Safe feedback has already been shown by the login form.
+    else:
+        pass  # Handle service failure without displaying provider details.
+```
+
+`container.login_form.render()` returns `None` only before an explicit form
+submission. A successful `LoginResult` contains the Firebase UID and email.
+Failure results contain no identity.
+The result never contains the submitted password, Firebase API key, ID token, or
+refresh token. It is not an ongoing authenticated session and does not validate
+token revocation. A successful result alone must not grant access to protected
+application data.
+
+Use a distinct `widget_key_prefix` for each login form embedded on the same
+Streamlit page. The component does not set page configuration, persist identity,
+or trigger an application rerun.
