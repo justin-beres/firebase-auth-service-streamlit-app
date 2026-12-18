@@ -118,3 +118,5 @@ The package does not expose a network-accessible authentication API.
 ## Documentation
 
 Refer to the Developer Runbook for environment setup, runtime configuration, application execution, and verification procedures.
+
+An independent Streamlit consumer reference demonstrating explicit configuration injection, consumer-owned UID authorization, and local application sessions is available in [`examples/streamlit_consumer`](examples/streamlit_consumer/README.md). Its verification workflow installs the authentication wheel non-editably outside this repository.

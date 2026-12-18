@@ -286,3 +286,5 @@ application data.
 Use a distinct `widget_key_prefix` for each login form embedded on the same
 Streamlit page. The component does not set page configuration, persist identity,
 or trigger an application rerun.
+
+For a complete independent wheel-installation and consumer-owned authorization/session example, see the [Streamlit consumer reference](../examples/streamlit_consumer/README.md).
