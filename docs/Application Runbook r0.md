@@ -316,7 +316,7 @@ consumer still owns authorization, application sessions, expiration, logout,
 and protected-data access.
 
 
-### 14. Development and Private Release Preparation
+### 14. Development and Public Release Preparation
 
 The package requires Python `>=3.12` and declares these runtime dependencies
 in the authoritative root `pyproject.toml`:
@@ -373,11 +373,11 @@ Set-Location ..\..
 
 The root `pyproject.toml` is authoritative. Use `python -m pip install -e
 ".[dev]"` only for development. Temporary verification wheels are not release
-artifacts. The private release procedure will build a wheel and source
+artifacts. The public release procedure will build a wheel and source
 distribution from an approved commit, inspect their contents and metadata,
 calculate SHA-256 hashes, install and test them independently, then retain the
-exact verified artifacts. An authorized private distribution must use those
-artifacts; do not install an unqualified public package with the same name.
+exact verified artifacts. Public GitHub Release distribution must use those
+artifacts; PyPI publication is deferred. Install the explicit verified wheel.
 
 Before a release, record the source commit, Python/build-tool versions,
 dependency checks and vulnerability assessment, separate package and consumer

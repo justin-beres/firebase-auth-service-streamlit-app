@@ -1,6 +1,6 @@
 # Independent Streamlit Consumer Reference
 
-This small application demonstrates how a separately maintained Streamlit app can install `auth-firebase` from an owner-authorized wheel and use its public interfaces. The package is proprietary; use in another application requires the copyright owner's express authorization. Do not install an unqualified package with the same name from a public registry. This is a reference implementation, not a production-ready security framework.
+This small application demonstrates how a separately maintained Streamlit app can install `auth-firebase` from its public GitHub Release and use its public interfaces. The package is distributed under the MIT License; third-party dependencies retain their own terms. PyPI publication is deferred. Install the exact verified wheel rather than resolving an unqualified package-index name. This is a reference implementation, not a production-ready security framework.
 
 The example uses Python 3.12 or newer. The authentication package declares `streamlit>=1.66.1,<2.0` and `pillow>=13.0.0`. Candidate verification used Python 3.12.10 with Streamlit 1.66.1/Pillow 13.0.0 and Streamlit 1.68.0/Pillow 13.0.0. Streamlit 1.68.0 with Pillow 13.0.0 is the recommended initial deployment selection, subject to consumer verification. Earlier Streamlit 1.56.0 results are historical; 1.56.0 and 1.66.0 are below the current supported minimum. Other permitted versions have not all been tested.
 
@@ -103,7 +103,7 @@ This local application session is not a Firebase session. It cannot independentl
 
 ## Build, install, and run
 
-From the authentication repository root, run these PowerShell commands to build a temporary development wheel and create a fully separate consumer workspace. This wheel is for verification only; it is not the final release artifact. For private release verification, obtain the exact owner-approved wheel, verify its SHA-256, and install that local artifact. Do not install the package by an unqualified registry name. The consumer requirements allow Streamlit 1.66.1 or newer (below 2.0) and require Pillow 13.0.0 or newer; use explicit tested selections for controlled verification.
+From the authentication repository root, run these PowerShell commands to build a temporary development wheel and create a fully separate consumer workspace. This wheel is for verification only; it is not the final release artifact. For release installation, obtain the exact wheel from the public GitHub Release, verify its SHA-256 against SHA256SUMS.txt, and install that local artifact. Do not install the package by an unqualified registry name. The consumer requirements allow Streamlit 1.66.1 or newer (below 2.0) and require Pillow 13.0.0 or newer; use explicit tested selections for controlled verification.
 
 ```powershell
 \.venv-package\Scripts\Activate.ps1

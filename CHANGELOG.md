@@ -15,6 +15,10 @@ All notable changes to this package will be documented in this file.
 - Independent Streamlit reference consumer for consumer-owned authorization and sessions.
 - Offline authentication and consumer regression tests.
 
+### Licensing
+
+- Adopts the MIT License for the initial public GitHub Release. PyPI publication remains deferred.
+
 ### Compatibility
 
 - Requires Python 3.12 or later.
@@ -29,4 +33,4 @@ All notable changes to this package will be documented in this file.
 - Firebase ID and refresh tokens are not retained or returned.
 - Ongoing token-revocation and account-disablement checks are not implemented.
 - The reference consumer evaluates session expiration during Streamlit execution.
-- Artifact verification and authorized private distribution are tracked separately from this source changelog.
+- Artifact verification and public GitHub Release publication are tracked separately from this source changelog. Version 0.1.0 remains unreleased until publication.

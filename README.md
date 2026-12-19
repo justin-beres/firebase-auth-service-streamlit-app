@@ -2,17 +2,15 @@
 
 auth-firebase is a reusable Python package for Firebase email/password authentication and a reusable Streamlit login interface. After Firebase accepts credentials, it returns the authenticated Firebase UID and email. The consuming application owns authorization and its application session.
 
-## Private distribution and ownership
+## License and public distribution
 
-Copyright © 2026 Justin Beres. This package is proprietary and is not licensed for public distribution. Use in an independently maintained application requires express authorization from the copyright owner. See [LICENSE](LICENSE). Third-party dependencies retain their own license terms.
+Copyright (c) 2026 Justin Beres. This package is distributed under the MIT License; see [LICENSE](LICENSE). Third-party dependencies retain their own license terms. Public GitHub Release distribution is authorized. Publication to PyPI or another package index is deferred.
 
-The initial distribution method is an authorized, controlled wheel. No public package-registry release is offered. Do not install an unqualified auth-firebase from a public registry.
-
-Once the approved private release wheel is available, install that authorized artifact:
+Install the exact wheel from the v0.1.0 GitHub Release after verifying its SHA-256 manifest. Do not install a similarly named package by an unqualified package-index lookup.
 
     python -m pip install .\auth_firebase-0.1.0-py3-none-any.whl
 
-The wheel must be obtained from an owner-approved distribution location and verified using its published SHA-256. The existing verification wheels are development artifacts, not the approved release artifacts.
+Verify the wheel against SHA256SUMS.txt before installation. The existing verification wheels are superseded artifacts; use only the newly rebuilt MIT-licensed release artifacts.
 
 ## Supported public API
 
@@ -171,4 +169,4 @@ See [CHANGELOG.md](CHANGELOG.md) for release history. The version recorded in pa
     python -m pytest -q
     python -m pip check
 
-pyproject.toml is the authoritative package metadata. Temporary verification wheels are not release artifacts. The release procedure will build and inspect the wheel and source distribution from an approved source commit, calculate SHA-256 hashes, install the artifacts independently, and record test and dependency results before any authorized private distribution.
+pyproject.toml is the authoritative package metadata. Temporary verification wheels are not release artifacts. The release procedure will build and inspect the wheel and source distribution from an approved source commit, calculate SHA-256 hashes, install the artifacts independently, and record test and dependency results before public GitHub Release distribution.
