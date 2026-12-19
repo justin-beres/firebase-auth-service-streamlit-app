@@ -9,7 +9,7 @@
 
 ### Application Summary
 
-A reusable Python authentication package providing Firebase email/password authentication and Streamlit presentation components, implemented using Clean Architecture principles.
+A reusable Python package providing Firebase email/password authentication and a Streamlit login component. The implementation uses an application-layer authentication port, a Firebase infrastructure adapter, and a composition root.
 
 The package supports standalone execution for development, testing, and demonstration and is designed for integration into other Python applications.
 
@@ -20,9 +20,9 @@ The current implementation authenticates users through the Firebase Authenticati
 
 ### 1. Purpose
 
-This application is a standalone Streamlit-based authentication prototype that provides a user login interface backed by the Firebase Authentication REST API.
+The package provides a reusable Streamlit login interface backed by Firebase Authentication's REST API. Its standalone Streamlit host is a development and demonstration entry point; consuming applications use the public package interface.
 
-The application demonstrates a modular authentication capability developed according to Clean Architecture principles, with the objective of supporting reuse in future applications.
+The package separates the application use case and port from Firebase transport and Streamlit presentation. See the [architecture guide](architecture.md) for component responsibilities, dependency direction, and the statically traced login flow.
 
 The current implementation is limited to email and password authentication and the retrieval of the authenticated user's Firebase unique identifier (UID) and email address.
 
@@ -37,7 +37,7 @@ The current implementation is limited to email and password authentication and t
 - A registered Firebase user account for manual testing.
 - A valid Firebase Web API key.
 
-  
+
 
 
 ### 3. Environment Setup
@@ -199,7 +199,7 @@ To terminate the local Streamlit server, press `Ctrl+C` in the terminal.
 
 ### 10. Current Scope and Limitations
 
-The application currently demonstrates standalone Firebase user authentication.
+The package authenticates email/password login attempts and returns a Firebase UID and email on success. It does not authorize identities or create an ongoing consumer session.
 
 The following capabilities are outside the scope of the current development version:
 
@@ -209,7 +209,7 @@ The following capabilities are outside the scope of the current development vers
 - Google Sheets integration.
 - Role-based access control.
 - User permissions and authorization.
-- Cross-application authentication.
+- Consumer-owned session federation across applications.
 - Public authentication API endpoints.
 - Firebase token refresh or revocation checks.
 
@@ -317,6 +317,12 @@ and protected-data access.
 
 
 ### 14. Development and Public Release Preparation
+
+The local [changelog](../CHANGELOG.md) states that v0.1.0 remains unreleased
+until publication. Release availability, a release wheel, and its checksum
+manifest have not been verified here. Do not assume those artifacts are
+available; confirm their existence and integrity before following a release
+installation procedure.
 
 The package requires Python `>=3.12` and declares these runtime dependencies
 in the authoritative root `pyproject.toml`:

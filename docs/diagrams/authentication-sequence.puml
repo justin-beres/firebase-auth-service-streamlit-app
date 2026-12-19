@@ -1,0 +1,57 @@
+@startuml authentication-sequence
+title Email/password authentication workflow
+autonumber
+
+actor User
+participant "Consumer app" as Consumer
+participant "Streamlit form" as Form
+participant Controller
+participant "LoginUser use case" as UseCase
+participant "Firebase adapter" as Adapter
+participant "Firebase REST API" as Firebase
+
+Consumer -> Form : render()
+User -> Form : enter email/password; submit
+Form -> Controller : login(email, password)
+Controller -> UseCase : execute(LoginRequestDTO)
+UseCase -> Adapter : authenticate(email, password)
+note over UseCase,Adapter
+  The use case calls AuthenticationPort;
+  FirebaseAuthenticationAdapter implements that port.
+end note
+Adapter -> Firebase : POST signInWithPassword
+note right of Adapter
+  Endpoint: /v1/accounts:signInWithPassword
+  API key query parameter; credentials JSON body.
+end note
+
+alt Successful Firebase response
+  Firebase --> Adapter : response containing localId and email
+  note right of Adapter
+    Adapter maps UID and email to AuthenticatedIdentity.
+    ID and refresh tokens are not returned by the package.
+  end note
+  Adapter --> UseCase : AuthenticatedIdentity
+  UseCase --> Controller : SUCCESS with identity
+  Controller --> Form : LoginResult
+  Form --> Consumer : LoginResult(SUCCESS)
+  Consumer -> Consumer : apply consumer-owned authorization/session policy
+else Known credential rejection
+  Firebase --> Adapter : HTTP 400 with recognized rejection code
+  Adapter --> UseCase : AuthenticationError
+  UseCase --> Controller : INVALID_CREDENTIALS; no identity
+  Controller --> Form : LoginResult
+  Form --> Consumer : LoginResult(INVALID_CREDENTIALS)
+else Transport, other HTTP, or malformed response
+  Firebase --> Adapter : failure or invalid response
+  Adapter --> UseCase : AuthenticationServiceError
+  UseCase --> Controller : SERVICE_UNAVAILABLE; no identity
+  Controller --> Form : LoginResult
+  Form --> Consumer : LoginResult(SERVICE_UNAVAILABLE)
+end
+
+note over Consumer,Firebase
+Source-derived static workflow; no live Firebase request was performed.
+Authentication does not grant authorization or create a persistent session.
+end note
+@enduml

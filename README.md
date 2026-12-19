@@ -4,13 +4,9 @@ auth-firebase is a reusable Python package for Firebase email/password authentic
 
 ## License and public distribution
 
-Copyright (c) 2026 Justin Beres. This package is distributed under the MIT License; see [LICENSE](LICENSE). Third-party dependencies retain their own license terms. Public GitHub Release distribution is authorized. Publication to PyPI or another package index is deferred.
+Copyright (c) 2026 Justin Beres. This package is distributed under the MIT License; see [LICENSE](LICENSE). Third-party dependencies retain their own license terms. Public GitHub Release distribution is authorized. Publication to PyPI or another package index is deferred. The local changelog says v0.1.0 remains unreleased; availability of a GitHub Release has not been verified here.
 
-Install the exact wheel from the v0.1.0 GitHub Release after verifying its SHA-256 manifest. Do not install a similarly named package by an unqualified package-index lookup.
-
-    python -m pip install .\auth_firebase-0.1.0-py3-none-any.whl
-
-Verify the wheel against SHA256SUMS.txt before installation. The existing verification wheels are superseded artifacts; use only the newly rebuilt MIT-licensed release artifacts.
+If a verified release is available, install its exact wheel only after checking it against that release's SHA-256 manifest. This checkout does not establish that a release wheel or `SHA256SUMS.txt` is available. Do not install a similarly named package by an unqualified package-index lookup.
 
 ## Supported public API
 
@@ -130,6 +126,8 @@ From the repository root, install the development checkout and launch the demons
     python -m streamlit run src/auth_firebase/main.py
 
 The standalone host owns page configuration, loads its own configuration, and displays successful identity as demonstration output. The reusable login component does not set page configuration.
+
+See the concise [architecture guide](docs/architecture.md) for package boundaries, dependency direction, and the authentication flow. The existing [deployment illustration](docs/deployment-diagram.png) shows one illustrative scenario; its hosting environment has not been verified.
 
 ## Reference consumer
 

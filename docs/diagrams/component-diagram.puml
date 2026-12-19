@@ -1,0 +1,43 @@
+@startuml component-diagram
+title auth-firebase package components
+top to bottom direction
+skinparam componentStyle uml2
+
+actor "Consuming Streamlit app" as Consumer
+component "Public package API\n(auth_firebase.__init__)" as PublicAPI
+
+package "auth_firebase package" {
+  component "Composition root\n(build_authentication_container)" as Composition
+  component "Streamlit login form" as LoginForm
+  component "Controller and presenter" as InterfaceAdapters
+  component "LoginUser use case" as UseCase
+  interface "AuthenticationPort" as Port
+  component "FirebaseAuthenticationAdapter" as FirebaseAdapter
+}
+
+cloud "Firebase Authentication\nREST API" as Firebase
+
+Consumer ..> PublicAPI : imports supported exports
+PublicAPI ..> Composition : exports builder/container
+Composition ..> LoginForm : constructs
+Composition ..> InterfaceAdapters : constructs
+Composition ..> UseCase : constructs
+Composition ..> FirebaseAdapter : injects adapter
+LoginForm --> InterfaceAdapters : submits credentials / presents result
+InterfaceAdapters --> UseCase : invokes
+UseCase ..> Port : calls application port
+FirebaseAdapter ..|> Port : implements
+FirebaseAdapter --> Firebase : HTTPS request at runtime
+
+note bottom of PublicAPI
+Supported exports include AuthenticationSettings,
+AuthenticationContainer, LoginResult, statuses,
+identity, configuration error, and builder.
+end note
+
+legend bottom
+Dashed dependencies show source-level construction or use.
+The Firebase connection is a runtime interaction.
+The consumer owns authorization and application sessions.
+endlegend
+@enduml
